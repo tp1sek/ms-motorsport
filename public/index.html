@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MS Motorsport ukázka</title>
+<meta name="claude:search" content="Dílenský úkolovník autoservisu MS Motorsport. Zakázky se posouvají po tabuli od příjmu po předání, mechanik odškrtává úkony a na schématu auta se vybarvuje hotová práce. Umí plán míst, seznam dílů, schvalování závad, historii vozidel a upozornění na konec STK. Vypadá jako noční garáž se třemi místy pro auta. Zakázky se ovládají klepnutím i českou větou. Tmavý i světlý vzhled s červenou. Kanban, zakázkový list, plánovač servisu.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..100,400..700&display=swap">
+<style>
+:root{color-scheme:dark;--red:#b9383f;--redh:#a52f36;--hot:#e58d8f;--bg:#191b1e;--card:#22252a;--up:#2c3036;--ink:#e9eaec;--mut:#a8adb5;--line:#32363d;--ctl:#656b75;--late:#f0a5a1;--tint:#3a2c30;--ok:#8fd3ae;--dark:#141619;--btn:#dfe1e4;--btnt:#1b1d20}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;background:linear-gradient(#1e2024,#191b1e 520px);color:var(--ink);font:16px/1.45 Saira,"Segoe UI",Roboto,sans-serif;overflow-x:clip;accent-color:var(--red);caret-color:var(--hot);-webkit-tap-highlight-color:transparent;scrollbar-color:#4a4f58 transparent}
+::selection{background:var(--red);color:#fff}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}
+h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.01em}h2{font-size:20px;line-height:1.2;font-weight:700}h3{font-size:17px;line-height:1.25;font-weight:700}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+a{color:inherit;text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--ctl);border-radius:10px;background:#1b1d21}
+select{background:#2a2d33}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;flex:none}
+textarea{resize:vertical;line-height:1.45}
+::placeholder{color:#979ca5;opacity:1}
+:focus-visible{outline:3px solid #8fc0ff;outline-offset:2px}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid var(--ctl);border-radius:10px;background:var(--up);font-weight:600;text-decoration:none;transition:background .15s,transform .1s}
+.b:hover{background:#383d45}.b:active{transform:scale(.97)}.b svg{width:20px;height:20px;flex:none}
+.b.pri,.b.run{border-color:var(--red);background:var(--red);color:#fff}.b.pri:hover,.b.run:hover{background:var(--redh)}
+.b.txt{border-color:transparent;background:none;text-decoration:underline;padding-inline:8px;font-weight:500}
+.b.on{background:var(--btn);border-color:var(--btn);color:var(--btnt)}
+.b:disabled{opacity:.5;cursor:default}
+.mut{color:var(--mut)}.late{color:var(--late);font-weight:700}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.grow{flex:1 1 200px}
+.wrap{max-width:1480px;margin:auto;padding:0 max(16px,2vw)}
+.panel{padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.plate{display:inline-flex;align-items:stretch;flex:none;overflow:hidden;border-radius:4px;background:#fff;color:#171717;font-weight:700;font-stretch:80%;font-size:18px;line-height:1;letter-spacing:.03em;white-space:nowrap}
+.plate i{display:grid;align-items:end;padding:3px 3px 4px;background:#123f9c;color:#fff;font:700 9px/1 Saira,sans-serif}
+.plate b{padding:5px 8px;font-weight:700}
+.plate.big{font-size:32px}.plate.big i{font-size:12px;padding:5px 5px 6px}.plate.big b{padding:7px 12px}
+html[data-tema=svetla]{color-scheme:light;--red:#e3202d;--redh:#c41521;--hot:#c4121f;--bg:#eceae8;--card:#fff;--up:#f4f1ef;--ink:#191415;--mut:#5f5455;--line:#d8d1cf;--ctl:#8c807f;--late:#b50f1b;--tint:#fde7e6;--ok:#17663a;--btn:#191415;--btnt:#fff;scrollbar-color:#b3a8a6 transparent}
+[data-tema=svetla] body{background:linear-gradient(#f7f5f3,#eceae8 600px)}
+[data-tema=svetla] :is(input,select,textarea){background:#fff}[data-tema=svetla] ::placeholder{color:#6b6061}
+[data-tema=svetla] .b:not(.pri,.run,.on,.txt):hover{background:#e6e0de}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{position:relative;z-index:15}
+.top .wrap{display:grid;grid-template-columns:250px minmax(0,1fr) auto;align-items:center;gap:0 26px;padding-block:14px}
+.logo{display:block;max-width:270px}.logo img{display:block;width:100%;height:auto}
+.nav{position:fixed;z-index:20;inset:0 auto 0 0;width:88px;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:8px;background:#1d1f23;border-right:1px solid var(--line)}
+.nav a{position:relative;display:grid;justify-items:center;gap:3px;padding:11px 2px;border-radius:12px;color:#b9bdc4;text-decoration:none;font-weight:600;font-size:14px}
+.nav a:hover{background:#ffffff12;color:#fff}.nav a[aria-current]{background:var(--red);color:#fff}
+.nav svg{width:25px;height:25px}
+.nav b,.bell b{position:absolute;min-width:21px;padding:0 5px;border-radius:7px;background:#fff;color:#9c2f36;font-size:14px;line-height:21px;text-align:center}
+.nav b{top:5px;left:calc(50% + 6px)}
+.top .r{display:flex;gap:8px}.ico{padding:8px 11px}.bell{position:relative}.bell b{top:-7px;right:-6px}.bell[aria-current],.ico[aria-current]{background:#fff;color:#171213}
+#cmd{position:relative;display:flex;gap:6px;padding:5px;border:1px solid #4d525b;border-radius:28px;background:#22252a}
+#cmd:focus-within{border-color:var(--hot);box-shadow:0 4px 26px #00000040}
+#say{border:0;background:none;padding-left:16px;border-radius:24px}#say:focus-visible{outline:none}
+#cmd .b{border-radius:24px}
+#hint{position:absolute;top:calc(100% + 8px);left:0;right:0;display:grid;gap:4px;padding:10px;border:1px solid #3f444c;border-radius:16px;background:#262a2f;box-shadow:0 18px 40px #000b}
+#hint p{padding:4px 8px;font-size:15px;color:var(--mut)}
+#hint .h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px;border-radius:10px;background:#30343b}
+#hint .h svg{width:20px;height:20px;color:var(--ok);stroke-width:3}#hint .no svg{color:var(--late)}
+#hint button{min-height:44px;padding:6px 12px;border:1px solid #565c66;border-radius:22px;background:none;text-align:left}#hint button:hover{background:#3a3f47}
+#hint .eg{display:flex;flex-wrap:wrap;gap:6px}
+main{padding:10px 0 24px;min-height:70vh}
+.note{padding:4px 0;font-size:15px;color:var(--mut)}
+.note .b{min-height:44px;padding:4px 12px}
+body{padding-left:88px}
+@media(max-width:999px){body{padding-left:0}
+ .nav{inset:auto 0 0;width:auto;flex-direction:row;gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid var(--line);background:#1d1f23f7}.nav a{flex:1;padding:6px 2px;font-size:13px}
+ main{padding-bottom:20px}body{padding-bottom:84px}}
+@media(max-width:800px){.top .wrap{grid-template-columns:minmax(0,1fr) auto;gap:12px 14px}#cmd{grid-column:1/-1;order:3}.top .r .b span{display:none}.top .r .b{padding:8px 11px}h1{font-size:26px}}
+html:not([data-tema=svetla]) .nav a[aria-current]{background:var(--up);color:#fff}html:not([data-tema=svetla]) .nav a[aria-current] svg{color:var(--hot)}html:not([data-tema=svetla]) :is(.nav,.bell) b{background:var(--red);color:#fff}
+[data-tema=svetla] .logo img{filter:brightness(0)}
+[data-tema=svetla] .nav{background:#fffffff2}[data-tema=svetla] .nav a{color:#3c3233}[data-tema=svetla] .nav a:hover{background:#0000000f;color:#000}[data-tema=svetla] .nav a[aria-current]{color:#fff;background:var(--red)}
+[data-tema=svetla] :is(.nav a:not([aria-current]),.bell) b{background:var(--red);color:#fff}[data-tema=svetla] :is(.bell,.ico)[aria-current]{background:#191415;color:#fff}
+[data-tema=svetla] #cmd{background:#fff;border-color:#a89c9b}[data-tema=svetla] #cmd input{background:none}[data-tema=svetla] #cmd:focus-within{border-color:var(--red);box-shadow:0 4px 20px #c4121f33}
+[data-tema=svetla] #hint{background:#fff;border-color:#cfc6c4;box-shadow:0 16px 36px #0003}[data-tema=svetla] #hint .h{background:#f4f1ef}[data-tema=svetla] #hint button{border-color:#a89c9b}[data-tema=svetla] #hint button:hover{background:#ece6e4}
+@media(max-width:420px){.top .r{gap:5px}.top .r .b{padding:8px 9px}}
+</style>
+<script>try{if(localStorage.getItem('msm-tema')==='svetla')document.documentElement.dataset.tema='svetla'}catch{}</script>
+<header class="top"><div class="wrap">
+ <a class="logo" href="#dilna" aria-label="MS Motorsport, dílna"><img alt="MS Motorsport" src="data:image/png;base64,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"></a>
+ <form id="cmd" autocomplete="off"><input id="say" name="say" enterkeyhint="go" placeholder="Napište, co se děje, třeba octavia hotovo" aria-label="Příkaz jednou větou" aria-describedby="hint"><button class="b on">Provést</button><div id="hint" role="status" hidden></div></form>
+ <div class="r"><a class="b pri" href="#nova"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Nová zakázka</span></a>
+ <a class="b ico bell" href="#upozorneni" id="bell" aria-label="Upozornění na STK"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><b hidden></b></a>
+ <button class="b ico" type="button" data-a="tema" id="tema"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
+ <a class="b ico" href="#nastaveni" aria-label="Nastavení dílny"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></a></div>
+</div></header>
+<nav class="nav" id="nav" aria-label="Hlavní"></nav>
+<div class="note" id="note" hidden><div class="wrap row"></div></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gSteel" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9dde2"/><stop offset="1" stop-color="#6d737b"/></linearGradient>
+<linearGradient id="gGlass" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#93a9bb"/><stop offset=".5" stop-color="#2c3842"/><stop offset="1" stop-color="#141b21"/></linearGradient>
+<radialGradient id="gTyre"><stop offset=".6" stop-color="#24211f"/><stop offset="1" stop-color="#0e0c0c"/></radialGradient>
+<linearGradient id="gHot" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e58a7c"/><stop offset="1" stop-color="#bd3d44"/></linearGradient>
+<linearGradient id="gOil" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#c77a10"/></linearGradient>
+</defs></svg>
+
+<style>
+.scene{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:14px;align-items:start}
+@media(max-width:700px){.scene{grid-template-columns:minmax(0,1fr)}}
+.bay{padding:14px 16px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.bay.drop{outline:3px dashed var(--ok);outline-offset:-3px}
+.bay h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}.bay h2 span{font-size:16px;font-weight:500}
+.bay .hd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,132px);align-items:center;gap:6px 12px;margin-bottom:12px}
+.bay .hd a{display:block;margin-top:7px;font-weight:700;font-size:18px;line-height:1.2;text-decoration:none}.bay .hd a:hover{text-decoration:underline}
+.mc{display:block;width:100%;height:auto}span.mc,.add0{aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:var(--up)}.add0{display:grid;place-content:center;justify-items:center;gap:3px;padding:4px;border:1.5px dashed var(--ctl);border-radius:10px;background:none;color:var(--mut);font-size:14px;font-weight:600;line-height:1.2}button.add0:hover{color:var(--ink);border-color:var(--ink)}.add0 svg{width:26px;height:26px}.mc img{display:block;width:100%;height:100%;object-fit:cover}
+.bay .b{width:100%}.bay .bt{margin-top:10px}
+.bay.free{border-color:#3d6450;background:#212d28}.bay.free h2 span{font-size:20px;font-weight:700;color:var(--ok)}
+.tiles{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 3px 8px;margin:0 -3px}
+.tile{position:relative;flex:0 0 122px;scroll-snap-align:start;display:grid;justify-items:center;align-content:start;gap:6px;padding:12px 8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--up);font-size:14px;line-height:1.25;text-align:center;transition:transform .12s,border-color .2s}
+.tile:hover{border-color:var(--ctl)}.tile:active{transform:scale(.94)}
+.tile svg.i{width:58px;height:58px}.tile span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tile>i{position:absolute;top:7px;right:7px;display:grid;place-items:center;width:24px;height:24px;border:2px solid #7d838d;border-radius:50%;color:transparent}.tile>i svg{width:15px;stroke-width:4}
+.tile[aria-checked=true]{border-color:var(--red);background:#33292d}.tile[aria-checked=true]>i{border-color:var(--red);background:var(--red);color:#fff}
+.just{animation:pop .5s cubic-bezier(.16,1,.3,1)}@keyframes pop{0%{transform:scale(.9);box-shadow:0 0 0 0 #ff4a4fcc}100%{transform:none;box-shadow:0 0 0 18px #ff4a4f00}}
+.tri{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px;align-items:start}
+.tri .panel>h2{display:flex;justify-content:space-between;margin-bottom:8px}.tri h2 span{color:var(--mut);font-weight:500}
+.wq>li{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:grab}.wq>li:first-child{border:0}
+.wq a{font-weight:700;text-decoration:none;line-height:1.2}.wq a:hover{text-decoration:underline}.wq small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+.hand>li{padding:10px 0;border-top:1px solid var(--line)}.hand>li:first-child{border:0}
+.seg{display:flex;gap:6px;margin-top:10px}.seg .b{flex:1;padding-inline:6px;font-size:15px}
+@media(min-width:701px) and (max-width:1100px){.bay .hd{grid-template-columns:minmax(0,1fr)}.bay .mc{max-width:170px;order:-1}.bay h2{flex-wrap:wrap;gap:0 10px}}
+@media(max-width:700px){.tri{grid-template-columns:minmax(0,1fr)}.wq>li{grid-template-columns:78px minmax(0,1fr) auto}}
+</style>
+<style>
+.bar{margin-bottom:16px}.bar .sum{flex:1 1 260px}
+.bar input[type=search]{flex:0 1 260px}.bar select{flex:0 1 190px;width:auto}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(196px,1fr);gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:max(16px,2vw);padding:0 max(16px,2vw) 14px;max-width:1480px;margin:auto}
+.col{display:flex;flex-direction:column;gap:8px;scroll-snap-align:start;min-height:300px;padding:0 0 20px}
+.col h2{display:flex;justify-content:space-between;gap:8px;padding:4px 4px 6px;font-size:17px}
+.col h2 span{color:var(--mut);font-weight:500}
+.col.drop,.slot.drop,[data-drop=off].drop{background:var(--tint);outline:2px dashed var(--late);outline-offset:-2px;border-radius:12px}
+.col>p{padding:12px 4px;color:var(--mut);font-size:15px}
+.card{position:relative;display:grid;gap:7px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);cursor:grab}
+.card:hover{border-color:var(--ctl)}.card.drag{opacity:.4}
+.card a.t{text-decoration:none;font-weight:700;font-size:17px;line-height:1.2}.card a.t::after{content:"";position:absolute;inset:0}
+.card .w{font-size:15px;line-height:1.35;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
+.card .hd{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.pg{height:6px;border-radius:3px;background:#383d44;overflow:hidden}.pg i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#a8434a,#d07a7a)}
+.go{position:relative;z-index:1;display:grid;place-items:center;width:44px;height:44px;margin:-6px -6px -6px 0;border:0;border-radius:10px;background:none}.go:hover{background:var(--up)}.go svg{width:22px}
+.tag{display:inline-block;padding:1px 8px;border-radius:7px;border:1px solid var(--ctl);font-size:14px;font-weight:600;line-height:1.45}
+.tag.hot{border-color:var(--red);background:var(--red);color:#fff}
+.empty{display:grid;justify-items:start;gap:12px;max-width:560px;padding:40px 0}
+@media(max-width:700px){.bar input[type=search]{flex:1 1 150px}.bar select{flex:1 1 130px}.cols{display:block;overflow:visible;padding-bottom:0}.col{min-height:0;padding-bottom:22px}.col.none{display:none}.card .w{-webkit-line-clamp:3}}
+.ohead{margin-top:-10px}
+.ohead .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px 40px;align-items:center;padding-block:14px 20px}
+.ohead h1{margin:12px 0 2px}
+.ohead dl{display:flex;flex-wrap:wrap;gap:10px 28px;margin:16px 0}.ohead dt{color:var(--mut);font-size:15px}.ohead dd{font-size:22px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none}.back:hover{text-decoration:underline}.back svg{width:20px}
+.car{width:100%;max-width:740px;height:auto;margin:auto}
+.car .z{cursor:pointer;outline-offset:4px}
+.car .z>*{fill:#2d3137;stroke:#737983;stroke-width:2;transition:fill .4s,stroke .4s}
+.car .z>.l{fill:none;stroke-width:6}.car .z>.s{fill:none}
+.car .z:hover>*{stroke:#fff}
+.car .todo{filter:drop-shadow(0 2px 9px #c8474d55)}
+.car .todo>*{fill:url(#gHot);stroke:#ffb0a6}.car .todo>.l{fill:none;stroke:#d9696c}.car .todo>.s{fill:none}
+.car .done>*{fill:#e4e6e8;stroke:#fff}.car .done>.s{fill:none;stroke:#171717}.car .z.kar.done>*,.car .z.vyfuk.done>.l{stroke:#fff}.car .motor.done>circle,.car .brzdy.done>*{stroke:#171717}.car .done>.l{fill:none;stroke:#e4e6e8}
+.car .z.kar>*{fill:#202328}.car .kar.todo>*{stroke:#d9696c;stroke-width:3.5}.car .kar.done>*{stroke:#fff;stroke-width:3.5}
+.car .hit{animation:flash .8s cubic-bezier(.16,1,.3,1)}@keyframes flash{0%{opacity:.15}30%{opacity:1}55%{opacity:.45}100%{opacity:1}}
+.cap{margin-top:4px;text-align:center;font-size:15px;color:var(--mut);min-height:1.5em}
+.steps{display:flex;gap:4px;padding:5px;margin:4px 0 14px;overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:#1b1d21}
+.steps button{flex:1 0 auto;min-height:44px;padding:6px 13px;border:0;border-radius:11px;background:none;font-weight:600;font-size:15px;white-space:nowrap;color:#b9bdc4}
+.steps button:hover{background:var(--up)}.steps [aria-current]{background:var(--red);color:#fff}
+.obody{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}
+.obody section,.say{padding:16px 18px;margin-bottom:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.obody h2{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}.obody h2 span{color:var(--mut);font-weight:500;font-size:16px}
+.li>li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-top:1px solid var(--line)}.li>li:first-child{border:0}
+.ck{display:grid;grid-template-columns:34px 40px minmax(0,1fr);gap:12px;align-items:center;min-height:62px;padding:8px 4px;border:0;border-radius:12px;background:none;text-align:left}
+.ck:hover{background:var(--up)}.ck:active{background:var(--tint)}
+.ck>i{display:grid;place-items:center;width:32px;height:32px;border:2px solid #7d838d;border-radius:50%;color:transparent}
+.ck>i svg{width:20px;stroke-width:3.6}.ck>svg{width:40px;height:40px}
+.ck strong{display:block;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.ck small{font-size:15px;color:var(--mut)}
+.ck[aria-checked=true]>i{background:var(--red);border-color:var(--red);color:#fff}.ck[aria-checked=true] strong{color:var(--mut);font-weight:400;text-decoration:line-through}
+.x{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--mut)}.x:hover{color:var(--late);background:var(--tint)}.x svg{width:18px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) 150px 74px auto;gap:8px;margin-top:12px}
+.add.p{grid-template-columns:minmax(0,1fr) 62px 92px auto}
+.add.d{grid-template-columns:minmax(0,1fr) 150px 74px 92px auto}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.chips .b{min-height:44px;padding:4px 14px;font-size:15px;font-weight:500;border-radius:22px}
+.part{padding:9px 4px}.part strong{font-weight:600;overflow-wrap:anywhere}
+.pc input{width:82px;min-height:36px;padding:3px 8px;margin:4px 2px 0}.part+.act{display:flex;gap:2px;align-items:center}.act select{width:158px;font-size:15px}
+.ask{padding:12px 4px;grid-column:1/-1;display:grid;gap:8px}
+.sum{font-variant-numeric:tabular-nums}
+.tot div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.tot dd{font-weight:600;white-space:nowrap}.tot .big{font-size:24px;font-weight:700;border:0}.tot .big dd{font-weight:700}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f label{display:grid;gap:4px;font-size:15px;font-weight:600;align-content:start}.f label>*{font-weight:400;font-size:16px}.f .w2{grid-column:1/-1}
+.reg{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--up);font-size:15px}.reg ol{margin:6px 0 8px;padding-left:20px;display:grid;gap:4px}.reg textarea{min-height:52px}.reg p:not(:empty){margin-top:6px}.reg a{font-weight:600}
+.ckl{display:flex!important;align-items:center;gap:10px!important;min-height:44px}
+details summary{min-height:44px;display:flex;align-items:center;font-size:20px;font-weight:700;cursor:pointer}details summary::after{content:"";width:9px;height:9px;margin-left:12px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}details[open] summary::after{transform:rotate(225deg)}
+.log li{padding:6px 0;font-size:15px;border-bottom:1px solid var(--line)}
+@media(max-width:860px){.ohead .wrap,.obody{grid-template-columns:minmax(0,1fr);gap:14px}.obody{gap:0}.ohead .wrap{padding-block:4px 14px}}
+@media(max-width:560px){.add,.add.d{grid-template-columns:minmax(0,1fr) 74px}.add>:first-child{grid-column:1/-1}.add.d>button,.add>button{grid-column:1/-1}.add.p{grid-template-columns:1fr 1fr}.add.d{grid-template-columns:1fr 74px 92px}.f{gap:10px}.ohead dd{font-size:19px}.obody section{padding:14px}}
+.narrow{max-width:900px}
+.days{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+.day{padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.day.now{border-color:var(--red);background:var(--card)}
+.day>h2{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 8px;padding-bottom:4px;font-size:17px}.day>h2 span{font-weight:500}
+.day>p{font-size:15px;color:var(--mut)}.day .pg{margin:4px 0 8px}.pg.over i{background:var(--late)}
+.slot{min-height:86px;margin-top:8px;padding:8px;border-radius:10px;background:#1b1d21}
+.slot h3{font-size:14px;font-weight:500;color:var(--mut)}
+.mini{display:grid;gap:4px;margin-top:6px;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--up);text-decoration:none;font-size:15px;line-height:1.25;justify-items:start;cursor:grab}.mini:hover{border-color:var(--ctl)}.mini .plate{font-size:16px}
+.pool{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.pool .mini{flex:0 0 190px}
+.veh{display:grid;grid-template-columns:130px 120px minmax(0,1.2fr) minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:13px 16px;margin-bottom:10px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.veh>.mc{width:130px}.veh .plate{justify-self:start}.veh ul{grid-column:3/-1;display:grid;gap:3px;font-size:15px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:20px}.set section{padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.set .ln{display:flex;gap:6px;margin-top:8px}
+[data-tema=svetla] .tile[aria-checked=true]{background:linear-gradient(#fbdcda,#fdeeed)}[data-tema=svetla] .bay.free{background:#e3f4ea;border-color:#5aa67c}
+[data-tema=svetla] .pg{background:#ddd5d3}[data-tema=svetla] .steps{background:#e2dddb}[data-tema=svetla] .steps button{color:#3c3233}[data-tema=svetla] .steps button:hover{background:#f4f1ef}[data-tema=svetla] .steps [aria-current]{background:var(--red);color:#fff}
+[data-tema=svetla] .slot{background:#eceae8}[data-tema=svetla] .day.now{background:linear-gradient(#fde7e6,#fff 130px)}
+[data-tema=svetla] .car{padding:10px;border-radius:16px;background:#1b1516}[data-tema=svetla] .plate{box-shadow:0 0 0 1.5px #171717}[data-tema=svetla] #toast button{color:#ff9f9a}[data-tema=svetla] .pg i{background:linear-gradient(90deg,#c41521,#ff6a55)}
+#toast{position:fixed;left:50%;bottom:24px;z-index:40;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100% - 32px);padding:10px 18px;border-radius:14px;background:var(--btn);color:var(--btnt);box-shadow:0 12px 34px #000a}
+#toast button{min-height:44px;border:0;background:none;color:#9c2f36;font-weight:700;text-decoration:underline}
+@media(max-width:860px){.days{grid-template-columns:minmax(0,1fr)}.veh{grid-template-columns:90px minmax(0,1fr)}.veh>.mc{width:90px;grid-row:1/5;align-self:start}.veh>:not(.mc){grid-column:2}}
+@media(max-width:999px){#toast{bottom:92px}}
+</style>
+<main id="main"><div class="wrap"><p class="mut">Načítám zakázky…</p></div></main>
+<div class="wrap" id="again" style="padding-bottom:28px;text-align:center" hidden><button class="b txt mut" data-a="reset">Začít znovu</button></div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<style>
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}
+.ph button{position:relative;display:block;width:100%;aspect-ratio:4/3;padding:0;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:var(--line)}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}.ph button:hover{border-color:var(--ink)}
+.ph span{position:absolute;left:0;bottom:0;padding:2px 8px;background:#171717;color:#fff;font-size:14px;font-weight:600;border-radius:0 4px 0 0}
+#view{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0e0e0e;color:#fff}
+#view[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#view .row{padding:10px max(16px,2vw)}#view img{width:100%;height:100%;object-fit:contain}
+#view .b{background:none;border-color:#fff9;color:#fff}#view .b:hover{background:#fff2}#view select{width:auto;flex:0 1 160px;color-scheme:dark;background:#222;color:#fff;border-color:#888}
+#view p{flex:1 1 150px;font-size:15px}
+</style>
+<dialog id="view" aria-label="Fotka"><div class="row"><p id="v-info"></p><select id="v-kind" aria-label="Druh fotky"></select><button class="b" data-a="pdel" id="v-del">Smazat</button><button class="b" data-a="pnav" data-k="-1" aria-label="Předchozí fotka"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button class="b" data-a="pnav" data-k="1" aria-label="Další fotka"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="b" data-a="pclose">Zavřít</button></div><img id="v-img" alt=""></dialog>
+<style>
+#take{width:min(100% - 24px,520px);max-height:calc(100% - 24px);padding:20px;border:0;border-radius:8px;background:var(--bg);color:var(--ink)}
+#take::backdrop{background:#000a}#take h2{margin-bottom:4px}#take .o{display:grid;gap:8px;margin:14px 0}
+#take .o button{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:64px;padding:10px 14px;border:1px solid var(--ctl);border-radius:5px;background:var(--card);text-align:left}
+#take .o button:hover{border-color:var(--ink)}#take .o strong{font-size:18px}#take .o span:not(.plate){color:var(--mut)}
+.tk{position:relative;z-index:1;width:100%}
+</style>
+<dialog id="take" aria-labelledby="tk-h"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<meta id="vinapi"><script type="application/json" id="ukazka">{"raw": {"demo1": {"num": "26-001", "st": "oprava", "spz": "4J1 0001", "car": "Škoda Octavia RS 2.0 TSI", "name": "Petr Ukázkový", "phone": "000 000 001", "want": "Při brzdění vpředu píská a volant se třese. Prosím i olej.", "due": "2026-12-30", "time": "18:30", "mech": "m1", "items": {"i0": {"n": "Vyměnit přední kotouče a destičky", "z": "brzdy", "h": 1.2, "o": 0, "done": 1798620000000, "by": "m1"}, "i1": {"n": "Vyčistit a namazat třmeny", "z": "brzdy", "h": 0.3, "o": 1, "done": 1798621500000, "by": "m1"}, "i2": {"n": "Zabrzdit nové brzdy na zkušební jízdě", "z": "brzdy", "h": 0.3, "o": 2}, "i3": {"n": "Vyměnit motorový olej a filtr", "z": "motor", "h": 0.6, "o": 3, "done": 1798626000000, "by": "m1"}, "i4": {"n": "Vyměnit vzduchový filtr", "z": "motor", "h": 0.2, "o": 4, "done": 1798626600000, "by": "m1"}, "i5": {"n": "Vynulovat servisní interval", "z": "elektro", "h": 0.1, "o": 5}, "i6": {"n": "Vyměnit prasklou pružinu vzadu vlevo", "z": "podvozek", "h": 1.1, "o": 6, "ok": "ask", "m": 1850}}, "parts": {"p0": {"n": "Přední brzdové kotouče", "q": 2, "c": 1690, "s": "mont", "o": 0}, "p1": {"n": "Přední brzdové destičky, sada", "q": 1, "c": 1290, "s": "mont", "o": 1}, "p2": {"n": "Motorový olej 5W-30, 5 l", "q": 1, "c": 1150, "s": "mont", "o": 2}, "p3": {"n": "Olejový filtr", "q": 1, "c": 240, "s": "mont", "o": 3}, "p4": {"n": "Vzduchový filtr", "q": 1, "c": 390, "s": "sklad", "o": 4}}, "created": 1798528500000, "demo": true, "log": {"l0": {"t": 1798528500000, "w": "", "x": "Zakázka založena"}}, "plan": "2026-12-30", "lift": "l1", "km": "148 200", "stk": "2027-01-20", "vin": "", "fuel": "Benzín", "kw": "180", "ccm": "1984", "reg": "2019-05-14", "color": "modra", "prio": false}, "demo2": {"num": "26-002", "st": "diag", "spz": "2J5 0002", "car": "BMW 330i E46", "name": "Jana Vzorová", "phone": "000 000 002", "want": "Svítí kontrolka motoru, občas cuká při rozjezdu.", "due": "2026-12-31", "time": "12:00", "mech": "m2", "items": {"i0": {"n": "Načíst závady diagnostikou", "z": "elektro", "h": 0.5, "o": 0, "done": 1798632600000, "by": "m2"}, "i1": {"n": "Zkontrolovat zapalování a sání", "z": "motor", "h": 1, "o": 1}, "i2": {"n": "Zkušební jízda", "z": "motor", "h": 0.3, "o": 2}}, "parts": {}, "created": 1798613400000, "demo": true, "log": {"l0": {"t": 1798613400000, "w": "", "x": "Zakázka založena"}}, "plan": "2026-12-30", "lift": "l2", "km": "236 900", "stk": "2027-09-14", "color": "cerna"}, "demo3": {"num": "26-003", "st": "dily", "spz": "5J8 0003", "car": "Volkswagen Golf 1.6 TDI", "name": "Karel Příkladný", "phone": "000 000 003", "want": "Výměna rozvodů podle najetých kilometrů.", "due": "2027-01-04", "time": "16:00", "mech": "m1", "items": {"i0": {"n": "Vyměnit rozvodovou sadu", "z": "motor", "h": 4, "o": 0}, "i1": {"n": "Vyměnit vodní pumpu", "z": "chlad", "h": 0.8, "o": 1}, "i2": {"n": "Doplnit a odvzdušnit chlazení", "z": "chlad", "h": 0.5, "o": 2}, "i3": {"n": "Zkušební jízda", "z": "motor", "h": 0.3, "o": 3}}, "parts": {"p0": {"n": "Rozvodová sada s vodní pumpou", "q": 1, "c": 4900, "s": "obj", "o": 0}, "p1": {"n": "Chladicí kapalina", "q": 2, "c": 220, "s": "chybi", "o": 1}}, "created": 1798464600000, "demo": true, "log": {"l0": {"t": 1798464600000, "w": "", "x": "Zakázka založena"}}, "km": "201 450", "stk": "2028-03-08", "color": "stribrna"}, "demo4": {"num": "26-004", "st": "prijem", "spz": "1J9 0004", "car": "Ford Fiesta R2 (závodní)", "name": "Tým Ukázka", "phone": "000 000 004", "want": "Připravit na zimní závod, hlavně brzdy a geometrie.", "due": "2027-01-06", "time": "10:00", "mech": "m2", "items": {"i0": {"n": "Protáhnout šrouby podvozku podle momentů", "z": "podvozek", "h": 1, "o": 0}, "i1": {"n": "Vyměnit brzdovou kapalinu a odvzdušnit", "z": "brzdy", "h": 0.8, "o": 1}, "i2": {"n": "Zkontrolovat olej v převodovce a diferenciálu", "z": "prevod", "h": 0.4, "o": 2}, "i3": {"n": "Nastavit geometrii a světlou výšku", "z": "podvozek", "h": 1.5, "o": 3}, "i4": {"n": "Zkontrolovat platnost pásů a hasicího systému", "z": "interier", "h": 0.2, "o": 4}, "i5": {"n": "Připravit sady kol a tlaky", "z": "kola", "h": 0.6, "o": 5}}, "parts": {"p0": {"n": "Závodní brzdová kapalina", "q": 2, "c": 690, "s": "chybi", "o": 0}}, "created": 1798616400000, "demo": true, "log": {"l0": {"t": 1798616400000, "w": "", "x": "Zakázka založena"}}, "plan": "2026-12-30", "lift": "l3", "prio": true, "color": "bila"}, "demo5": {"num": "26-005", "st": "schval", "spz": "3J4 0005", "car": "Hyundai i30 1.4", "name": "Lucie Vzorná", "phone": "000 000 005", "want": "Příprava na STK.", "due": "2026-12-30", "time": "14:00", "mech": "m2", "items": {"i0": {"n": "Zkontrolovat světla a seřídit", "z": "elektro", "h": 0.3, "o": 0, "done": 1798615200000, "by": "m2"}, "i1": {"n": "Zkontrolovat brzdy a jejich účinek", "z": "brzdy", "h": 0.4, "o": 1, "done": 1798616700000, "by": "m2"}, "i2": {"n": "Zkontrolovat vůle v podvozku", "z": "podvozek", "h": 0.4, "o": 2, "done": 1798617900000, "by": "m2"}, "i3": {"n": "Zkontrolovat těsnost výfuku a emise", "z": "vyfuk", "h": 0.3, "o": 3}, "i4": {"n": "Vyměnit čep předního ramene vpravo", "z": "podvozek", "h": 0.8, "o": 4, "ok": "ask", "m": 640}, "i5": {"n": "Vyměnit koncový tlumič výfuku", "z": "vyfuk", "h": 0.7, "o": 5, "ok": "ask", "m": 2100}}, "parts": {}, "created": 1798534800000, "demo": true, "log": {"l0": {"t": 1798534800000, "w": "", "x": "Zakázka založena"}}, "km": "97 300", "stk": "2027-02-10", "color": "cervena"}, "demo6": {"num": "26-006", "st": "hotovo", "spz": "6J2 0006", "car": "Renault Trafic 2.0 dCi", "name": "Firma Příklad", "phone": "000 000 006", "want": "Olej, filtry a přezutí na zimu.", "due": "2026-12-30", "time": "17:00", "mech": "m1", "items": {"i0": {"n": "Vyměnit motorový olej a filtr", "z": "motor", "h": 0.6, "o": 0, "done": 1798612800000, "by": "m1"}, "i1": {"n": "Vyměnit vzduchový filtr", "z": "motor", "h": 0.2, "o": 1, "done": 1798613400000, "by": "m1"}, "i2": {"n": "Vyměnit a vyvážit kola", "z": "kola", "h": 0.8, "o": 2, "done": 1798617000000, "by": "m1"}, "i3": {"n": "Dotáhnout kola momentovým klíčem", "z": "kola", "h": 0.1, "o": 3, "done": 1798617300000, "by": "m1"}}, "parts": {"p0": {"n": "Motorový olej 5W-30, 5 l", "q": 2, "c": 1150, "s": "mont", "o": 0}, "p1": {"n": "Olejový filtr", "q": 1, "c": 310, "s": "mont", "o": 1}, "p2": {"n": "Vzduchový filtr", "q": 1, "c": 420, "s": "mont", "o": 2}}, "created": 1798525800000, "demo": true, "log": {"l0": {"t": 1798525800000, "w": "", "x": "Zakázka založena"}}, "km": "184 000", "stk": "2027-06-22", "color": "bila"}, "demo7": {"num": "26-007", "st": "predano", "spz": "4J1 0001", "car": "Škoda Octavia RS 2.0 TSI", "name": "Petr Ukázkový", "phone": "000 000 001", "want": "Přezutí na zimní pneumatiky.", "due": "2026-12-02", "time": "", "mech": "m2", "items": {"i0": {"n": "Vyměnit a vyvážit kola", "z": "kola", "h": 0.8, "o": 0, "done": 1796202000000, "by": "m2"}}, "parts": {}, "created": 1796112000000, "demo": true, "log": {"l0": {"t": 1796112000000, "w": "", "x": "Zakázka založena"}}, "km": "146 800", "color": "modra"}}, "s": {"mechs": {"m1": {"n": "Mechanik 1", "o": 1}, "m2": {"n": "Mechanik 2", "o": 2}}, "lifts": {"l1": {"n": "Nová dílna", "o": 1}, "l2": {"n": "Stará dílna", "o": 2}, "l3": {"n": "Bez zdviže", "f": true, "o": 3}}, "rate": 800, "cap": 8}}</script>
+<script>
+{
+/* ---------- Číselníky ---------- */
+const STAV=[['prijem','Čeká na příjem'],['diag','Diagnostika'],['schval','Čeká na schválení'],['dily','Čeká na díly'],['oprava','V opravě'],['hotovo','K předání'],['predano','Předáno']];
+const stavName=s=>(STAV.find(x=>x[0]===s)||STAV[0])[1];
+const ZONA={motor:'Motor',prevod:'Převodovka a pohon',brzdy:'Brzdy',podvozek:'Podvozek',kola:'Kola a pneu',vyfuk:'Výfuk',elektro:'Elektrika',chlad:'Chlazení a klima',interier:'Interiér',kar:'Karoserie'};
+const DIL={chybi:'Objednat',obj:'Objednáno',sklad:'Skladem',mont:'Namontováno'};
+/* Šablony: [úkon, část, normohodiny], díly: [název, ks]. Hodiny jsou výchozí odhad, v zakázce se dají změnit. */
+const SABL={
+'Olej a filtry':{u:[['Vyměnit motorový olej a filtr','motor',.6],['Vyměnit vzduchový filtr','motor',.2],['Vyměnit kabinový filtr','interier',.3],['Zkontrolovat provozní kapaliny','chlad',.2],['Vynulovat servisní interval','elektro',.1]],d:[['Motorový olej',1],['Olejový filtr',1],['Vzduchový filtr',1],['Kabinový filtr',1]]},
+'Brzdy vpředu':{u:[['Vyměnit přední kotouče a destičky','brzdy',1.2],['Vyčistit a namazat třmeny','brzdy',.3],['Zabrzdit nové brzdy na zkušební jízdě','brzdy',.3]],d:[['Přední brzdové kotouče',2],['Přední brzdové destičky, sada',1]]},
+'Brzdy vzadu':{u:[['Vyměnit zadní kotouče a destičky','brzdy',1.4],['Zkontrolovat ruční brzdu','brzdy',.2]],d:[['Zadní brzdové kotouče',2],['Zadní brzdové destičky, sada',1]]},
+'Rozvody':{u:[['Vyměnit rozvodovou sadu','motor',4],['Vyměnit vodní pumpu','chlad',.8],['Doplnit a odvzdušnit chlazení','chlad',.5],['Zkušební jízda','motor',.3]],d:[['Rozvodová sada s vodní pumpou',1],['Chladicí kapalina',1]]},
+'Přezutí':{u:[['Vyměnit a vyvážit kola','kola',.8],['Zkontrolovat vzorek a tlak','kola',.1],['Dotáhnout kola momentovým klíčem','kola',.1]],d:[]},
+'Příprava na STK':{u:[['Zkontrolovat světla a seřídit','elektro',.3],['Zkontrolovat brzdy a jejich účinek','brzdy',.4],['Zkontrolovat vůle v podvozku','podvozek',.4],['Zkontrolovat těsnost výfuku a emise','vyfuk',.3],['Zkontrolovat pneumatiky','kola',.1],['Zkontrolovat korozi a skla','kar',.2],['Zkontrolovat povinnou výbavu','interier',.1]],d:[]},
+'Geometrie':{u:[['Zkontrolovat čepy a silentbloky','podvozek',.3],['Změřit a seřídit geometrii','podvozek',1]],d:[]},
+'Klimatizace':{u:[['Zkontrolovat těsnost a doplnit chladivo','chlad',.7],['Vydezinfikovat rozvody vzduchu','interier',.3]],d:[['Kabinový filtr',1]]},
+'Příprava na závod':{u:[['Protáhnout šrouby podvozku podle momentů','podvozek',1],['Vyměnit brzdovou kapalinu a odvzdušnit','brzdy',.8],['Zkontrolovat desky a kotouče','brzdy',.3],['Vyměnit olej v motoru','motor',.6],['Zkontrolovat olej v převodovce a diferenciálu','prevod',.4],['Nastavit geometrii a světlou výšku','podvozek',1.5],['Zkontrolovat platnost pásů a hasicího systému','interier',.2],['Připravit sady kol a tlaky','kola',.6]],d:[['Závodní brzdová kapalina',1],['Motorový olej',1],['Olejový filtr',1]]},
+'Diagnostika':{u:[['Načíst závady diagnostikou','elektro',.5],['Zkušební jízda a poslech','podvozek',.3]],d:[]}};
+const NAV=[['dilna','Dílna','M4 21V4M20 21V4M4 12h16M7 12l2-4h6l2 4M2 21h5M17 21h5'],['zakazky','Zakázky','M4 4h5v16H4zM10.500 4h4v10h-4zM16 4h4v13h-4z'],['plan','Plán','M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'],['dily','Díly','M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9'],['vozidla','Vozidla','M4 16v-3l2-6h12l2 6v5H4zM4 13h16M7 18v2M17 18v2']];
+const I={ok:'<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',next:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',x:'<svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>'};
+
+/* ---------- Pomocné ---------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return n>0?n:0};
+const dec=n=>(Math.round(n*100)/100).toLocaleString('cs-CZ');
+const kc=n=>Math.round(n).toLocaleString('cs-CZ')+' Kč';
+const pl=(n,a,b,c)=>n+' '+(n===1?a:n>1&&n<5?b:c);
+const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const plus=(s,n)=>{const d=day(s);d.setDate(d.getDate()+n);return iso(d)};
+const today=()=>iso(new Date());
+const fmt=(d,o)=>new Intl.DateTimeFormat('cs-CZ',o).format(d);
+const dayName=s=>!s?'':s===today()?'dnes':s===plus(today(),1)?'zítra':s===plus(today(),-1)?'včera':fmt(day(s),{weekday:'short',day:'numeric',month:'numeric'});
+const stamp=t=>fmt(new Date(t),{day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'});
+const HOL=['01-01','05-01','05-08','07-05','07-06','09-28','10-28','11-17','12-24','12-25','12-26'];
+const easter=y=>{const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return iso(new Date(y,Math.floor(n/31)-1,n%31+1))};
+const holiday=s=>{const x=easter(+s.slice(0,4));return HOL.includes(s.slice(5))||s===plus(x,-2)||s===plus(x,1)};
+const plateFmt=s=>{const t=String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return t.length===7?t.slice(0,3)+' '+t.slice(3):t};
+const plate=(s,big)=>`<span class="plate${big?' big':''}"><i>CZ</i><b>${e(s||'bez SPZ')}</b></span>`;
+const mem={get(k){try{return localStorage.getItem('msm-'+k)}catch{return null}},set(k,v){try{localStorage.setItem('msm-'+k,v)}catch{}}};
+const isO=v=>v&&typeof v==='object'&&!Array.isArray(v);
+const merge=(a,b)=>{const r={...a};for(const k in b)r[k]=isO(b[k])?merge(isO(r[k])?r[k]:{},b[k]):b[k];return r};
+let tt;function toast(m,undo){const t=$('#toast');t.replaceChildren(document.createTextNode(m));if(undo){const b=document.createElement('button');b.textContent='Vrátit zpět';b.onclick=()=>{t.hidden=true;undo()};t.append(b)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?7000:3200)}
+
+/* ---------- Data: sdílená databáze, jinak jen tento prohlížeč ---------- */
+const DEF={mechs:{m1:{n:'Mechanik 1'},m2:{n:'Mechanik 2'}},lifts:{l1:{n:'Nová dílna'},l2:{n:'Stará dílna'},l3:{n:'Bez zdviže',f:true,o:3}},rate:0,cap:8};
+const DEMO=$('#ukazka'),KEY=DEMO?'demo5':'data';
+let raw={},pend={},sraw=null,spend=[],db=null,ready=false,chain={};
+const O=id=>{let o=raw[id];for(const p of pend[id]||[])o=p===null?undefined:merge(o||{},p);return o&&{...o,id}};
+const S=()=>{let s=sraw||DEF;for(const p of spend)s=merge(s,p);return s};
+const list=()=>[...new Set([...Object.keys(raw),...Object.keys(pend)])].map(O).filter(Boolean);
+const saveLocal=()=>mem.set(KEY,JSON.stringify({raw,s:sraw}));
+function fail(){toast('Změnu se nepodařilo uložit. Zkontrolujte připojení a právo úprav, pak to zkuste znovu.');soft()}
+function write(id,patch,mode){ // mode: 'set' nová, 'del' smazání, jinak doplnění
+ if(!db){if(mode==='del')delete raw[id];else raw[id]=merge(raw[id]||{},patch);saveLocal();return}
+ const p=mode==='del'?null:patch;(pend[id]??=[]).push(p);
+ chain[id]=(chain[id]||Promise.resolve()).then(()=>{const r=db.doc('orders/'+id);return mode==='del'?r.delete():mode==='set'?r.set(patch):r.update(patch)}).then(()=>{if(p===null)delete raw[id];else raw[id]=merge(raw[id]||{},p)},fail).finally(()=>{pend[id]=pend[id].filter(x=>x!==p);if(!pend[id].length)delete pend[id]});
+}
+function writeS(patch){
+ if(!db){sraw=merge(S(),patch);saveLocal();return}
+ const full=merge(S(),patch);spend.push(patch);
+ chain._s=(chain._s||Promise.resolve()).then(()=>db.doc('settings/main').set(full)).then(()=>{sraw=full},fail).finally(()=>{spend=spend.filter(x=>x!==patch)});
+}
+const me=()=>'';
+const log=x=>({log:{[uid()]:{t:Date.now(),w:me()?S().mechs[me()].n:'',x}}});
+const upd=(id,patch,note)=>{write(id,note?merge(patch,log(note)):patch);draw()};
+
+/* ---------- Výpočty ---------- */
+const rows=o=>Object.entries(o||{}).filter(([,v])=>v&&!v.off).map(([id,v])=>({id,...v})).sort((a,b)=>(a.o||0)-(b.o||0));
+const uk=o=>rows(o.items).filter(i=>!i.ok||i.ok==='yes'),zav=o=>rows(o.items).filter(i=>i.ok),cekaS=o=>rows(o.items).filter(i=>i.ok==='ask');
+const parts=o=>rows(o.parts),hours=o=>uk(o).reduce((n,i)=>n+(i.h||0),0),left=o=>uk(o).filter(i=>!i.done).reduce((n,i)=>n+(i.h||0),0);
+const price=o=>({w:hours(o)*S().rate,m:parts(o).reduce((n,p)=>n+(p.q||1)*(p.c||0),0)+uk(o).reduce((n,i)=>n+(i.m||0),0)});
+const nextNum=()=>{const yy=today().slice(2,4);return yy+'-'+String(Math.max(0,...list().filter(o=>String(o.num).startsWith(yy+'-')).map(o=>+String(o.num).slice(3)||0))+1).padStart(3,'0')};
+const live=()=>list().filter(o=>o.st!=='predano'),isLate=o=>o.due&&o.st!=='predano'&&o.st!=='hotovo'&&(o.due<today()||o.due===today()&&o.time&&o.time<fmt(new Date(),{hour:'2-digit',minute:'2-digit'}));
+const byDue=(a,b)=>(b.prio?1:0)-(a.prio?1:0)||(a.due||'9')<(b.due||'9')&&-1||((a.due||'9')>(b.due||'9')?1:(a.time||'z').localeCompare(b.time||'z'));
+const dueTxt=o=>!o.due?'<span class="mut">bez termínu</span>':`<span class="${isLate(o)?'late':''}">${isLate(o)?'Po termínu, ':''}${e(dayName(o.due))}${o.time?' '+e(o.time):''}</span>`;
+/* STK: starší záznam jen s měsícem platí do konce měsíce. Upozornění začíná měsíc předem. */
+const stkD=v=>!v?'':v.length===7?iso(new Date(+v.slice(0,4),+v.slice(5),0)):v;
+const minusM=s=>{const d=day(s),n=d.getDate();d.setDate(1);d.setMonth(d.getMonth()-1);d.setDate(Math.min(n,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return iso(d)};
+const full=s=>fmt(day(s),{day:'numeric',month:'numeric',year:'numeric'});
+const stkSoon=v=>v&&minusM(stkD(v))<=today();
+const stkIn=v=>{const n=Math.round((day(stkD(v))-day(today()))/864e5);return n<0?`skončila před ${pl(-n,'dnem','dny','dny')}`:n===0?'končí dnes':`končí za ${pl(n,'den','dny','dní')}`};
+const cars=()=>{const g={};for(const o of list().sort((a,b)=>b.created-a.created))(g[o.spz||o.id]??=[]).push(o);return Object.values(g)};
+const stkList=()=>cars().map(a=>({a,o:a.find(x=>x.stk)})).filter(({a,o})=>o&&stkSoon(o.stk)&&!a.some(x=>x.stkOk===o.stk)).sort((x,y)=>stkD(x.o.stk)<stkD(y.o.stk)?-1:1);
+const stkText=o=>`Dobrý den, u vozu ${o.car}${o.spz?' ('+o.spz+')':''} ${stkD(o.stk)<today()?'skončila':'končí'} platnost STK ${full(stkD(o.stk))}. Rádi ho na kontrolu připravíme, stačí se ozvat a domluvíme termín.\n\nMS Motorsport`;
+const calUrl=o=>{const d=minusM(stkD(o.stk));return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(`STK za měsíc: ${o.car} ${o.spz}`)+'&dates='+d.replace(/-/g,'')+'/'+plus(d,1).replace(/-/g,'')+'&details='+encodeURIComponent('Platnost STK končí '+full(stkD(o.stk))+'. Ozvat se zákazníkovi.')};
+const mechN=id=>S().mechs[id]?.n||'',liftN=id=>S().lifts[id]?.n||'';
+/* Zdviž: v jeden den nejvýš jedno auto. Nedokončené auto ji drží, dokud se neuvolní. */
+const LZ=()=>rows(S().lifts),onLift=o=>!!(o.lift&&S().lifts[o.lift]&&!S().lifts[o.lift].off&&!['hotovo','predano'].includes(o.st));
+const occDay=o=>o.plan&&o.plan>today()?o.plan:today();
+const busy=(lift,d,self)=>{const x=d&&d>today()?d:today();return list().find(o=>o.id!==self&&onLift(o)&&o.lift===lift&&occDay(o)===x)};
+const liftOpts=(sel,d,self)=>`<option value="">Nezařazeno</option>`+LZ().map(l=>{const b=busy(l.id,d,self);return `<option value="${e(l.id)}"${l.id===sel?' selected':''}${b&&l.id!==sel?' disabled':''}>${e(l.n)}${b?`, obsazeno ${e(b.spz||b.car)}`:''}</option>`}).join('');
+const full1=(lift,d,b)=>`Místo ${liftN(lift)} je ${d&&d>today()?dayName(d):'dnes'} obsazené, stojí tam ${b.spz||b.car}. Nejdřív ho uvolněte.`;
+const opts=(m,sel,none)=>(none!=null?`<option value="">${none}</option>`:'')+Object.entries(m).filter(([,v])=>v&&!v.off).map(([k,v])=>`<option value="${e(k)}"${k===sel?' selected':''}>${e(v.n??v)}</option>`).join('');
+const hit=(o,q)=>!q||[o.spz,String(o.spz||'').replace(/\s/g,''),o.car,o.name,o.phone,o.num,o.want].join(' ').toLowerCase().includes(q.toLowerCase());
+
+/* ---------- Registr vozidel: převzetí tabulky zkopírované z dataovozidlech.cz ---------- */
+const PAL={'Benzín':'Benzín','Nafta':'Nafta','Benzín + LPG':'Benzín + LPG','Benzín + CNG':'Benzín + CNG','Hybrid (benzín)':'Hybrid (benzín)','Hybrid (nafta)':'Hybrid (nafta)','Elektro':'Elektro','Jiné':'Jiné'};
+function fuelOf(f,hyb,el){const t=(f||'').toUpperCase(),b=/\bBA\b|BENZ/.test(t),n=/\bNM\b|NAFTA|DIESEL/.test(t);if(el==='ANO')return 'Elektro';if(hyb==='ANO'&&(b||n))return b?'Hybrid (benzín)':'Hybrid (nafta)';if(/LPG/.test(t))return 'Benzín + LPG';if(/CNG/.test(t))return 'Benzín + CNG';return b?'Benzín':n?'Nafta':/^EL/.test(t)?'Elektro':t?'Jiné':''}
+const nice=t=>t.toLowerCase().split(' ').map(w=>w.length<4?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(' ');
+function readReg(t){
+ t=t.replace(/\r/g,'').replace(/\u00a0/g,' ');
+ const g=x=>(t.match(x)?.[1]||'').trim(),line=l=>{const v=g(new RegExp('(?:^|\\n)[ \\t]*'+l+'[ \\t]*\\n?[ \\t]*([^\\n]+)'));return /^(Výrobce|Typ|Varianta|Verze|VIN|Palivo|Zdvihový|Barva|Počet|Max\.|Obchodní)/.test(v)?'':v};
+ const d=v=>{const m=v.match(/(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):''};
+ const br=line('Tovární značka'),mo=line('Obchodní označení'),kw=num(g(/Max\. výkon \[kW\] \/ \[min[^\]]*\]\s+([\d.,]+)/));
+ const o={vin:g(/(?:^|\n)[ \t]*VIN[ \t\n]+([A-Z0-9]{5,17})(?=\s|$)/),car:br?nice([br,mo.toUpperCase().startsWith(br.toUpperCase())?mo.slice(br.length).trim():mo].filter(Boolean).join(' ')):'',kw:kw?dec(kw):'',fuel:fuelOf(line('Palivo'),g(/Hybridní vozidlo\s+(ANO|NE)/),g(/Plně elektrické vozidlo\s+(ANO|NE)/)),ccm:g(/Zdvihový objem \[cm[^\]]*\]\s+(\d+)/),color:colOf(line('Barva')),reg:d(g(/Datum 1\. registrace\s+(\d[\d. ]+)/)),stk:d(g(/Pravidelná technická prohlídka od - do\s+[\d. ]*-\s*([\d. ]+)/))};
+ for(const k in o)if(!o[k]||o[k]==='0')delete o[k];return o;
+}
+/* Tam, kde běží vlastní server (Vercel), načte údaje podle VIN tlačítko. */
+const API=!!$('#vinapi');
+const vinBtn=p=>API?`<div style="align-self:end"><button type="button" class="b pri" style="width:100%" id="${p}-vinget" data-a="vinget" data-k="${p}">Načíst VIN</button></div><p class="w2" id="${p}-vinmsg" role="status" style="font-size:15px"></p>`:'';
+const regBox=p=>API?'':`<div class="w2 reg"><strong>Doplnit údaje z registru vozidel</strong><ol><li><a href="https://dataovozidlech.cz/vyhledavani" target="_blank" rel="noopener" data-a="regopen" data-k="${p}">Zkopírovat VIN a otevřít registr</a></li><li>V části Vyhledání vozidla vložte VIN a dejte Vyhledat.</li><li>Označte celou stránku (Ctrl+A), zkopírujte (Ctrl+C) a vložte sem:</li></ol><textarea id="${p}-paste" data-reg="${p}" rows="2" placeholder="Sem vložte zkopírovanou stránku" aria-label="Zkopírovaná stránka z registru"></textarea><p id="${p}-regmsg" role="status"></p></div>`;
+const tech=o=>[COLN[o.color]&&COLN[o.color].toLowerCase()+' barva',o.fuel,o.kw&&o.kw+' kW',o.ccm&&o.ccm+' cm³',o.reg&&'registrace '+o.reg.slice(0,4)].filter(Boolean).join(', ').replace(/^./,x=>x.toUpperCase());
+const FN={vin:'VIN',car:'auto',kw:'výkon',fuel:'palivo',ccm:'objem',color:'barva',reg:'1. registrace',stk:'STK'};
+function takeReg(t){if(t.value.trim())applyReg(t.dataset.reg,readReg(t.value),$('#'+t.dataset.reg+'-regmsg'),t)}
+function applyReg(p,x,m,t){
+ const f=k=>$('#'+p+'-'+k),ks=Object.keys(x);
+ if(!x.kw&&!x.fuel&&!x.vin){m.className='late';m.textContent='V textu není tabulka vozidla. Zkopírujte celou stránku až po vyhledání VIN.';return}
+ const v=f('vin').value.toUpperCase().replace(/\s/g,'');
+ if(v&&x.vin&&v!==x.vin){m.className='late';m.textContent=`Vložené údaje patří k jinému VIN (${x.vin}). Nic se nezměnilo.`;return}
+ if(t)t.value='';m.className='';m.textContent='Doplněno: '+ks.filter(k=>k!=='car'||!f('car').value).map(k=>FN[k]).join(', ')+(x.stk&&x.stk<today()?'. Pozor, podle registru už STK neplatí.':'.');
+ const patch={};for(const k of['kw','fuel','ccm','reg','color'])if(!x[k]){f(k).value='';patch[k]=''}for(const k of ks){if(k==='car'&&f('car').value)continue;f(k).value=x[k];patch[k]=x[k]}
+ if(p==='n')mem.set('draft',JSON.stringify(draftNow()));else{const msg=m.textContent;write(ID,merge(patch,log('Údaje doplněny z registru vozidel')));document.activeElement?.blur?.();draw();toast(msg)}
+}
+async function getVin(p){
+ const i=$('#'+p+'-vin'),b=$('#'+p+'-vinget'),m=$('#'+p+'-vinmsg'),v=i.value.toUpperCase().replace(/[^A-Z0-9]/g,''),err=t=>{const n=$('#'+p+'-vinmsg');if(n){n.className='w2 late';n.textContent=t}};
+ if(v.length<5){err('Zadejte celý VIN, obvykle má 17 znaků.');return i.focus()}
+ i.value=v;b.disabled=true;b.textContent='Načítám…';m.className='w2';m.textContent='';const id=ID,vw=V;
+ try{
+  const q=await fetch('/api/vin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({vin:v}),signal:AbortSignal.timeout?.(15000)}),j=await q.json().catch(()=>({}));
+  if(V!==vw||ID!==id)return;
+  if(!q.ok)return err({nokey:'Načítání ještě není zapnuté, chybí klíč k registru.',badkey:'Registr odmítl klíč. Zkontrolujte ho v nastavení na Vercelu.',notfound:'Auto s tímto VIN v českém registru není.',limit:'Registr teď nestíhá, zkuste to za minutu.'}[j.error]||'Registr teď neodpovídá. Zkuste to za chvíli.');
+  const d=x=>/^\d{4}-\d\d-\d\d/.test(x||'')&&x>'1900'?x.slice(0,10):'',br=(j.znacka||'').trim(),mo=(j.model||'').trim(),kw=num(String(j.vykon||'').split('/')[0]),o={vin:String(j.vin||v).trim(),car:br?nice([br,mo.toUpperCase().startsWith(br.toUpperCase())?mo.slice(br.length).trim():mo].filter(Boolean).join(' ')):'',kw:kw?dec(kw).replace(/\s/g,''):'',fuel:fuelOf(j.palivo,(j.hybrid||'').toUpperCase(),(j.elektro||'').toUpperCase()),ccm:num(j.objem)?String(Math.round(num(j.objem))):'',color:colOf(j.barva),reg:d(j.registrace),stk:d(j.stk)};
+  for(const k in o)if(!o[k])delete o[k];applyReg(p,o,$('#'+p+'-vinmsg'));
+ }catch{if(V===vw&&ID===id)err('Registr teď neodpovídá. Zkuste to za chvíli.')}
+ finally{const n=$('#'+p+'-vinget');if(n){n.disabled=false;n.textContent='Načíst VIN'}}
+}
+
+/* ---------- Schéma auta ---------- */
+function car(o){
+ const st={};for(const i of uk(o))(st[i.z]??=[]).push(!!i.done);
+ const z=(k,s)=>{const a=st[k],c=!a?'':a.every(Boolean)?'done':'todo';return `<g class="z ${k} ${c}${hitZ===k?' hit':''}" data-a="zone" data-k="${k}" role="button" tabindex="0" aria-label="${ZONA[k]}, ${!a?'bez úkonů':c==='done'?'hotovo':'zbývá '+a.filter(x=>!x).length}">${s}</g>`};
+ const w=(x,y)=>`<rect x="${x}" y="${y}" width="68" height="27" rx="6"/><path class="s" d="M${x+14} ${y+2}v23M${x+27} ${y+2}v23M${x+41} ${y+2}v23M${x+54} ${y+2}v23"/>`;
+ const br=x=>[60,204].map(y=>`<rect x="${x-17}" y="${y-3}" width="34" height="9" rx="2"/><rect x="${x+4}" y="${y-7}" width="13" height="17" rx="2"/>`).join('');
+ return `<svg class="car" viewBox="0 0 640 270" role="group" aria-label="Schéma vozu">
+ ${z('kar','<path d="M96 46C58 50 34 78 30 135c4 57 28 85 66 89l424 3c56-2 84-32 88-92-4-60-32-90-88-92z"/><path d="M216 62c-18 28-24 48-24 73s6 45 24 73l36-14c-10-22-12-39-12-59s2-37 12-59zM474 76c8 22 10 40 10 59s-2 37-10 59l36 12c10-24 13-46 13-71s-3-47-13-71zM252 72l222-1M252 198l222 1M222 58l-6-22 20 6 4 16M222 212l-6 22 20-6 4-16"/>')}
+ ${z('kola',w(102,24)+w(102,219)+w(466,24)+w(466,219))}
+ ${z('podvozek','<path class="l" d="M136 72v126M112 84l24 14 24-14M112 186l24-14 24 14M500 72v126M476 84l24 14 24-14M476 186l24-14 24 14"/>')}
+ ${z('brzdy',br(136)+br(500))}
+ ${z('interier','<rect x="296" y="80" width="46" height="38" rx="8"/><rect x="336" y="82" width="12" height="34" rx="5"/><rect x="296" y="152" width="46" height="38" rx="8"/><rect x="336" y="154" width="12" height="34" rx="5"/><rect x="408" y="82" width="38" height="106" rx="9"/><circle class="s" cx="274" cy="171" r="13"/><path class="s" d="M274 158v26"/>')}
+ ${z('vyfuk','<path class="l" d="M104 172v14h100l26-40h226l56 32h32M592 178h20"/><rect x="544" y="160" width="48" height="36" rx="9"/>')}
+ ${z('prevod','<path class="l" d="M200 127h288"/><path d="M146 104l40 10h16v26h-16l-40 10z"/><circle cx="500" cy="127" r="14"/>')}
+ ${z('motor','<rect x="72" y="98" width="72" height="66" rx="5"/><circle cx="85" cy="131" r="6"/><circle cx="101" cy="131" r="6"/><circle cx="117" cy="131" r="6"/><circle cx="133" cy="131" r="6"/><path class="s" d="M80 110h56M80 152h56"/>')}
+ ${z('chlad','<rect x="44" y="92" width="16" height="86" rx="3"/><path class="s" d="M44 106h16M44 120h16M44 134h16M44 148h16M44 162h16"/>')}
+ ${z('elektro','<rect x="72" y="64" width="38" height="26" rx="3"/><path class="s" d="M79 77h8M95 77h8M99 73v8"/>')}
+ </svg>`;
+}
+
+/* ---------- Fotky: v ostrém provozu u úkolovníku, jinak v tomto prohlížeči ---------- */
+const FOTO={prijem:'Při příjmu',zavada:'Závada',hotovo:'Po opravě'};
+let as=null,up='',pk='prijem',cur='',pTo='',pKind='prijem';
+const photos=o=>rows(o?.photos),urls={},tmp={};
+const idb=(mode,f)=>new Promise((ok,no)=>{const q=indexedDB.open('msm',1);q.onupgradeneeded=()=>q.result.createObjectStore('foto');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('foto',mode),x=f(t.objectStore('foto'));t.oncomplete=()=>{ok(x&&x.result);q.result.close()};t.onerror=()=>no(t.error)}});
+async function srcOf(p){if(!p.l)return /^[\w-]+$/.test(p.a)?'/_blob/'+p.a:'';if(urls[p.a])return urls[p.a];const b=tmp[p.a]||await idb('readonly',s=>s.get(p.a)).catch(()=>null);return b?urls[p.a]=URL.createObjectURL(b):''}
+async function fillPh(){for(const i of $$('img[data-ph]')){const p=O(i.dataset.po||ID)?.photos?.[i.dataset.ph];if(p){const u=await srcOf(p);if(u)i.src=u;else i.alt='Fotka není k dispozici'}}}
+async function shrink(f){const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);b.close();return new Promise((ok,no)=>c.toBlob(z=>z?ok(z):no(),'image/jpeg',.82))}
+const UPE={too_large:'Fotka je příliš velká.',quota_or_state:'Úložiště fotek je plné. Smažte starší fotky.',rate_limited:'Nahráváte moc rychle, zkuste to za chvíli.'};
+async function addPhotos(fs,id,kind){
+ let n=0,bad=0,er='';for(const f of fs){up=`Nahrávám ${n+bad+1} z ${fs.length}`;const u=$('#upmsg');if(u)u.textContent=up;else toast('Nahrávám fotku');
+  let b;try{b=await shrink(f)}catch{bad++;er||='Fotku se nepodařilo otevřít. Použijte JPG nebo PNG.';continue}
+  try{const k=uid();let a,l=false;if(db){let z;try{z=await as.upload(b)}catch(e){if(e?.code!=='store_unavailable')throw e;await new Promise(r=>setTimeout(r,1200));z=await as.upload(b)}a=z.id}else{a=k;l=true;tmp[a]=b;await idb('readwrite',s=>s.put(b,a)).catch(()=>{})}
+   write(id,{photos:{[k]:{a,l,k:kind,o:Date.now(),w:me()?S().mechs[me()].n:''}}});n++}
+  catch(e){bad++;er||=UPE[e?.code]||'Fotku se nepodařilo nahrát. Zkuste to znovu.';if(e?.code==='quota_or_state')break}
+ }
+ up='';if(n)write(id,log('Přidáno: '+pl(n,'fotka','fotky','fotek')));if(V!=='nova')draw();toast(bad?er:'Přidáno: '+pl(n,'fotka','fotky','fotek'));
+}
+async function dropPhoto(p){if(p.l){delete tmp[p.a];if(urls[p.a]){URL.revokeObjectURL(urls[p.a]);delete urls[p.a]}await idb('readwrite',s=>s.delete(p.a)).catch(()=>{})}else await as?.delete(p.a).catch(()=>{})}
+async function showPh(id){const l=photos(O(ID)),i=l.findIndex(p=>p.id===id),p=l[i];if(!p)return $('#view').close();cur=id;$('#v-del').textContent='Smazat';$('#v-kind').innerHTML=opts(FOTO,p.k);$('#v-info').textContent=`${i+1} z ${l.length}, ${stamp(p.o)}${p.w?', '+p.w:''}`;const m=$('#v-img');m.removeAttribute('src');m.alt=FOTO[p.k]||'Fotka';if(!$('#view').open){$('#view').showModal();$('[data-a=pclose]').focus()}const u=await srcOf(p);if(cur===id&&u)m.src=u}
+const photoBox=o=>{const l=photos(o),can=!db||as;return `<section><h2>Fotky <span>${l.length||''}</span></h2>${can?`<div class="row"><select id="ph-kind" aria-label="Druh fotek" style="flex:0 1 170px">${opts(FOTO,pk)}</select><button class="b" data-a="padd"${up?' disabled':''}>Přidat fotky</button><span class="mut" id="upmsg" role="status">${up}</span></div>`:'<p class="mut">Fotky může přidávat jen ten, kdo má k úkolovníku právo úprav.</p>'}${l.length?`<div class="ph">${l.map(p=>`<button data-a="pshow" data-i="${p.id}" aria-label="Zobrazit fotku, ${FOTO[p.k]||''}"><img data-ph="${p.id}" alt=""><span>${FOTO[p.k]||''}</span></button>`).join('')}</div>`:''}</section>`};
+
+/* ---------- Kresby: auto z boku, ikony částí ---------- */
+const BARVA={bila:['Bílá','#e9ebee'],stribrna:['Stříbrná','#aeb5bd'],seda:['Šedá','#646b73'],cerna:['Černá','#25272b'],cervena:['Červená','#c21a27'],modra:['Modrá','#1f5fbf'],zelena:['Zelená','#1f7a4a'],zluta:['Žlutá','#e9b91c'],oranzova:['Oranžová','#e4691b'],hneda:['Hnědá','#6d4a33']};
+const COLN=Object.fromEntries(Object.entries(BARVA).map(([k,v])=>[k,v[0]]));
+const nd=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const colOf=t=>{const n=nd(t);return Object.keys(BARVA).find(k=>n.includes(k.slice(0,4)))||''};
+/* Na kartě je skutečné auto: nejnovější fotka z příjmu, i z dřívější zakázky stejné SPZ. Bez fotky tlačítko, které ji rovnou přidá. */
+function carPhoto(o){for(const x of [o,...list().filter(x=>x.id!==o.id&&o.spz&&x.spz===o.spz).sort((a,b)=>b.created-a.created)]){const l=photos(x).filter(p=>p.k==='prijem');if(l.length)return{x,p:l[l.length-1]}}}
+const CAM='<svg viewBox="0 0 24 24"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg>';
+const miniCar=o=>{const f=carPhoto(o);return f?`<span class="mc"><img data-po="${f.x.id}" data-ph="${f.p.id}" alt="${e(o.car)}"></span>`:!db||as?`<button class="mc add0" data-a="pcar" data-id="${o.id}" aria-label="Vyfotit ${e(o.car)}"${up?' disabled':''}>${CAM}<span>Vyfotit auto</span></button>`:`<span class="mc add0">${CAM}</span>`};
+const ICO={
+motor:'<path d="M20 22h20l8 8v24H14V28z" fill="url(#gOil)" stroke="#7a4a08"/><path d="M24 12h12v10H24z" fill="#33292a" stroke="#0c090a"/><path d="M31 32c5 7 6 9 6 12a6 6 0 0 1-12 0c0-3 1-5 6-12z" fill="#5a3205" stroke="none"/>',
+prevod:'<path d="M32 8l4 7 8-2 1 8 8 2-3 8 6 5-6 6 2 8-8 2-3 8-8-3-6 5-5-7-8 1v-9l-8-3 4-7-5-7 7-4 0-9 9 1z" fill="url(#gSteel)" stroke="#3a3f45"/><circle cx="32" cy="34" r="9" fill="#1c1718" stroke="#3a3f45"/>',
+brzdy:'<circle cx="30" cy="34" r="23" fill="url(#gSteel)" stroke="#444a50"/><circle cx="30" cy="34" r="10" fill="#4b5157" stroke="#2d3136"/><circle cx="30" cy="34" r="16" stroke="#868d95" stroke-dasharray="2 6"/><path d="M41 12c11 5 16 14 15 26l-10 1c0-8-3-13-10-17z" fill="url(#gHot)" stroke="#6d0a12"/>',
+podvozek:'<path d="M32 5v54" stroke="#cfd4da" stroke-width="7"/><path d="M19 17l26 6M19 26l26 6M19 35l26 6M19 44l26 6" stroke="#ff4a4f" stroke-width="5"/><path d="M20 12h24M20 54h24" stroke="#8f969e" stroke-width="5"/>',
+kola:'<circle cx="32" cy="32" r="26" fill="url(#gTyre)" stroke="#5a5152"/><circle cx="32" cy="32" r="16" fill="url(#gSteel)" stroke="#3a3f45"/><path d="M32 17v30M17 32h30M21 21l22 22M43 21L21 43" stroke="#3a3f45" stroke-width="3"/><circle cx="32" cy="32" r="4" fill="#e3202d" stroke="none"/>',
+vyfuk:'<path d="M4 40h12M48 34h12M48 44h12" stroke="#aeb5bd" stroke-width="7"/><rect x="14" y="24" width="36" height="28" rx="10" fill="url(#gSteel)" stroke="#3a3f45"/><path d="M22 24v28M42 24v28" stroke="#5d646b"/><path d="M56 22c-5-4 3-7-1-12" stroke="#a89a9b"/>',
+elektro:'<path d="M14 12h10v8H14zM40 12h10v8H40z" fill="#aeb5bd" stroke="#3a3f45"/><rect x="7" y="19" width="50" height="34" rx="4" fill="#2b6fd6" stroke="#123f86"/><path d="M7 30h50" stroke="#123f86"/><path d="M15 41h9M41 41h9M45.500 36.500v9" stroke="#fff" stroke-width="3"/>',
+chlad:'<rect x="8" y="14" width="48" height="38" rx="4" fill="#7cc7ea" stroke="#20617f"/><path d="M16 14v38M24 14v38M32 14v38M40 14v38M48 14v38" stroke="#20617f"/><path d="M8 22h48M8 44h48" stroke="#20617f" stroke-width="3"/>',
+interier:'<path d="M20 8h13c4 0 6 3 6 7l2 24H22c-5 0-7-4-7-9z" fill="#b2202b" stroke="#5b0a10"/><path d="M18 40h28c6 0 8 3 8 7v6H18z" fill="#8c1620" stroke="#5b0a10"/><path d="M25 14l4 20" stroke="#ffb0a6"/>',
+kar:'<path d="M12 30C18 16 28 9 42 9h10v46H18c-4 0-6-3-6-7z" fill="#aeb5bd" stroke="#3a3f45"/><path d="M20 29c5-9 11-13 22-13h3v14z" fill="url(#gGlass)" stroke="#3a3f45"/><path d="M36 38h9" stroke="#3a3f45" stroke-width="4"/>'};
+ICO.jizda='<circle cx="32" cy="32" r="23" stroke="#0c090a" stroke-width="11"/><circle cx="32" cy="32" r="23" stroke="#aeb5bd" stroke-width="7"/><path d="M27 9.500a23 23 0 0 1 10 0" stroke="#ff4a4f" stroke-width="7" stroke-linecap="butt"/><path d="M11 31h42M32 34v20" stroke="#8f969e" stroke-width="7" stroke-linecap="butt"/><circle cx="32" cy="32" r="9" fill="url(#gHot)" stroke="#6d0a12"/>';
+/* Zkušební jízda má volant, ostatní úkony ikonu své části auta. */
+const icoOf=i=>ico(/^zkusebni jizd/.test(nd(i.n))?'jizda':i.z);
+const ico=z=>`<svg class="i" viewBox="0 0 64 64" aria-hidden="true">${ICO[z]||ICO.motor}</svg>`;
+let hitZ='',hitI='';
+function bay(z){
+ const o=busy(z.id);
+ if(!o){const w=live().some(x=>!here(x)&&x.st!=='hotovo');return `<section class="lift bay free" data-drop="pl:${today()}:${e(z.id)}"><h2>${e(z.n)} <span>Volno</span></h2>${w?`<button class="b pri" data-a="take" data-l="${e(z.id)}">Převzít zakázku</button>`:'<a class="b" href="#nova">Založit zakázku</a>'}</section>`}
+ const u=uk(o),nd1=i=>i.done&&hitI!==o.id+i.id,nx=[...u.filter(i=>!nd1(i)),...u.filter(nd1)];
+ return `<section class="lift bay" data-drop="pl:${today()}:${e(z.id)}"><h2>${e(z.n)} <span>${dueTxt(o)}</span></h2><div class="hd"><div>${plate(o.spz)}<a href="#z-${o.id}">${e(o.car)}</a></div>${miniCar(o)}</div>
+ ${u.length?`<div class="tiles" data-sc="${o.id}">${nx.map(i=>`<button class="tile${hitI===o.id+i.id?' just':''}" role="checkbox" aria-checked="${!!i.done}" data-a="check" data-id="${o.id}" data-i="${i.id}">${icoOf(i)}<span>${e(i.n)}</span><i>${I.ok}</i></button>`).join('')}</div>`:`<p class="mut">Zatím bez úkonů. <a href="#z-${o.id}">Přidat úkony</a></p>`}
+ <div class="bt"><button class="b pri" data-a="move" data-id="${o.id}" data-k="hotovo">Hotovo</button></div></section>`;
+}
+function daySum(){const l=live(),t=l.filter(o=>o.due===today()&&o.st!=='hotovo').length,p=l.filter(isLate).length;return `${pl(l.length,'auto','auta','aut')} v dílně${t?`, dnes dokončit ${t}`:''}${p?`, <span class="late">po termínu ${p}</span>`:''}`}
+
+/* ---------- Pohledy ---------- */
+let V='dilna',ID='',q='',fm='',wk=0,zone='',msg='',armed='';
+const page=(t,b)=>`<div class="wrap">${t?`<h1>${t}</h1>`:''}${b}</div>`;
+const first=()=>`<div class="wrap"><div class="empty"><h1>Žádná zakázka</h1><p>Založte první zakázku. Stačí SPZ a co je potřeba udělat, ostatní doplníte, až bude auto v dílně.</p><a class="b pri" href="#nova">Založit zakázku</a></div></div>`;
+
+function card(o){
+ const u=uk(o),d=u.filter(i=>i.done).length,mis=parts(o).filter(p=>p.s==='chybi').length,as=cekaS(o).length,n=STAV[STAV.findIndex(s=>s[0]===o.st)+1];
+ return `<article class="card" draggable="true" data-drag="${o.id}"><div class="hd">${plate(o.spz)}${o.prio?'<span class="tag hot">Spěchá</span>':''}</div>
+ <a class="t" draggable="false" href="#z-${o.id}">${e(o.car||'Vozidlo')}</a><p class="w">${e(o.want||u.map(i=>i.n).join(', '))}</p>
+ ${as||mis||stkSoon(o.stk)?`<div class="row">${stkSoon(o.stk)?`<span class="tag late">STK do ${full(stkD(o.stk))}</span>`:''}${as?`<span class="tag">${pl(as,'závada','závady','závad')} ke schválení</span>`:''}${mis?`<span class="tag">Objednat ${pl(mis,'díl','díly','dílů')}</span>`:''}</div>`:''}
+ ${u.length?`<div class="pg" role="img" aria-label="Hotovo ${d} z ${u.length}"><i style="width:${100*d/u.length}%"></i></div>`:''}
+ <div class="ft"><span>${dueTxt(o)}${onLift(o)?`<br><strong>${e(liftN(o.lift))}${occDay(o)>today()?' '+dayName(o.plan):''}</strong>`:''}</span>${n?`<button class="go" data-a="move" data-id="${o.id}" data-k="${n[0]}" aria-label="Posunout: ${n[1]}" title="Posunout: ${n[1]}">${I.next}</button>`:''}</div>${doneB(o,'tk pri')||takeB(o,'tk')}</article>`;
+}
+const cols=()=>{const l=live().filter(o=>hit(o,q)&&(!fm||(fm==='-'?!onLift(o):onLift(o)&&o.lift===fm))).sort(byDue);return STAV.slice(0,6).map(([k,n])=>{const c=l.filter(o=>o.st===k);return `<section class="col${c.length?'':' none'}" data-drop="st:${k}"><h2>${n} <span>${c.length}</span></h2>${c.map(card).join('')||(k==='prijem'?'<p>Nikdo nečeká.</p>':'')}</section>`}).join('')};
+const views={
+dilna(){
+ const L=LZ(),l=live().sort(byDue),w=l.filter(o=>!here(o)&&o.st!=='hotovo'),h=l.filter(o=>o.st==='hotovo'),B=L.map(bay);
+ return `<div class="wrap"><h1 style="position:absolute;clip-path:inset(50%)">Dílna</h1><div class="scene">${B.join('')}</div>
+ ${l.length?`<div class="tri"><section class="panel"><h2>Čeká <span>${w.length}</span></h2>${w.length?`<ul class="wq">${w.map(o=>`<li draggable="true" data-drag="${o.id}">${miniCar(o)}<a draggable="false" href="#z-${o.id}">${e(o.car)}<small>${e(o.spz)}, ${stavName(o.st).toLowerCase()}<br>${dueTxt(o)}${onLift(o)?', '+e(liftN(o.lift))+' '+dayName(o.plan):''}</small></a><button class="b" data-a="take" data-id="${o.id}">Převzít</button></li>`).join('')}</ul>`:'<p class="mut">Nikdo nečeká.</p>'}</section>
+ <section class="panel"><h2>K předání <span>${h.length}</span></h2>${h.length?`<ul class="hand">${h.map(o=>{const tel=String(o.phone||'').replace(/[^\d+]/g,'');return `<li><div class="row">${plate(o.spz)}<a class="grow" style="font-weight:700;text-decoration:none" href="#z-${o.id}">${e(o.car)}<small class="mut" style="display:block;font-weight:400">${e(o.name||'Zákazník neuveden')}</small></a></div><div class="seg">${tel?`<a class="b" href="tel:${e(tel)}" aria-label="Zavolat ${e(o.phone)}">Zavolat</a>`:''}<button class="b" data-a="hotmsg" data-id="${o.id}">Zpráva</button><button class="b pri" data-a="move" data-id="${o.id}" data-k="predano">Předáno</button></div></li>`}).join('')}</ul>`:'<p class="mut">Hotové auto se tu objeví po klepnutí na Hotovo.</p>'}</section></div>`:'<div class="empty"><h2>Dílna je připravená</h2><p>Založte první zakázku. Stačí SPZ a auto, ostatní doplníte později.</p><a class="b pri" href="#nova">Založit zakázku</a></div>'}</div>`;
+},
+zakazky(){
+ const l=live();if(!l.length)return first();
+ return `<div class="wrap"><div class="row bar"><div class="sum"><h1>Zakázky</h1><p>${daySum()}</p></div>
+ <input type="search" id="q" value="${e(q)}" placeholder="SPZ, auto, zákazník" aria-label="Hledat v zakázkách"><select id="fm" aria-label="Místo">${opts(S().lifts,fm,'Všechna místa')}<option value="-"${fm==='-'?' selected':''}>Nezařazené</option></select></div></div><div class="cols" id="cols">${cols()}</div>`;
+},
+plan(){
+ const t=today(),mon=plus(t,-((day(t).getDay()+6)%7)+wk*7),act=live().filter(o=>o.st!=='hotovo');
+ const ds=[0,1,2,3,4,5,6].map(i=>plus(mon,i)).filter((d,i)=>i<5||d===t||act.some(o=>onLift(o)&&occDay(o)===d));
+ const cap=LZ().length*(S().cap||8),L=LZ(),pool=act.filter(o=>!onLift(o)).sort(byDue);
+ const mini=o=>`<a class="mini" href="#z-${o.id}" draggable="true" data-drag="${o.id}">${plate(o.spz)}<strong>${e(o.car)}</strong><span class="mut">${dec(left(o))} h, ${dueTxt(o)}</span></a>`;
+ return page('',`<div class="row bar"><div class="sum"><h1>Plán</h1><p class="mut">${fmt(day(mon),{day:'numeric',month:'numeric'})} až ${fmt(day(plus(mon,6)),{day:'numeric',month:'numeric',year:'numeric'})}</p></div>
+ <button class="b" data-a="week" data-k="-1" aria-label="Předchozí týden">${I.back}</button><button class="b" data-a="week" data-k="0"${wk?'':' disabled'}>Tento týden</button><button class="b" data-a="week" data-k="1" aria-label="Další týden">${I.next}</button></div>
+ <section style="margin-bottom:22px" data-drop="off"><h2 style="margin-bottom:6px">Čeká na místo</h2><div class="pool">${pool.map(mini).join('')||'<p class="mut">Nikdo nečeká.</p>'}</div></section>
+ <div class="days" style="--n:${ds.length}">${ds.map(d=>{const a=act.filter(o=>onLift(o)&&occDay(o)===d),h=a.reduce((n,o)=>n+left(o),0),x=holiday(d);return `<section class="day${d===t?' now':''}"><h2>${fmt(day(d),{weekday:'long'})} <span>${fmt(day(d),{day:'numeric',month:'numeric'})}</span></h2><p>${x?'Státní svátek':`${dec(h)} z ${dec(cap)} h`}</p><div class="pg${h>cap?' over':''}"><i style="width:${Math.min(100,100*h/cap)}%"></i></div>
+ ${L.map(l=>`<div class="slot" data-drop="pl:${d}:${e(l.id)}"><h3>${e(l.n)}</h3>${a.filter(o=>o.lift===l.id).sort(byDue).map(mini).join('')}</div>`).join('')}</section>`}).join('')}</div>
+ <p class="mut" style="margin-top:16px">Na jednom místě může být v jeden den jen jedno auto. Přetáhněte ho na den a místo, nebo je zvolte v zakázce pod Údaje o zakázce.</p>`);
+},
+dily(){
+ const a=live().flatMap(o=>parts(o).map(p=>({o,p})));const g=k=>a.filter(x=>x.p.s===k);
+ const sec=(k,t,no,act)=>`<section style="margin-top:28px"><div class="row" style="margin-bottom:8px"><h2 class="grow">${t} <span class="mut" style="font-weight:500">${g(k).length}</span></h2>${k==='chybi'&&g(k).length?'<button class="b" data-a="copyparts">Zkopírovat seznam</button>':''}</div>${g(k).length?`<ul class="li">${g(k).map(({o,p})=>`<li><div class="part"><strong>${e(p.n)}</strong>, ${dec(p.q||1)} ks<div class="row" style="margin-top:4px">${plate(o.spz)}<a href="#z-${o.id}">${e(o.car)}</a><span class="mut">${o.vin?'VIN '+e(o.vin):''}</span></div></div>${act?`<button class="b" data-a="part" data-id="${o.id}" data-i="${p.id}" data-k="${act[0]}">${act[1]}</button>`:''}</li>`).join('')}</ul>`:`<p class="mut">${no}</p>`}</section>`;
+ return page('Díly',`<p class="mut">Ze všech rozpracovaných zakázek</p><div class="narrow">${sec('chybi','Objednat','Nic nechybí.',['obj','Objednáno'])}${sec('obj','Na cestě','Žádný díl není na cestě.',['sklad','Dorazilo'])}${sec('sklad','Skladem','Na skladě nic nečeká.')}</div>`);
+},
+vozidla(){return page('Vozidla',`<div class="row bar" style="margin-top:12px"><input type="search" id="qv" value="${e(q)}" placeholder="SPZ, auto, zákazník nebo telefon" aria-label="Hledat vozidlo" style="flex-basis:420px"></div><div id="vehs">${vehs()}</div>`)},
+nova(){
+ const d=JSON.parse(mem.get('draft')||'{}'),v=k=>e(d[k]||'');
+ const more=`<details id="n-more" class="panel" style="margin-top:14px;padding-block:6px"${API||d.vin||d.kw?' open':''}><summary>VIN a údaje z registru</summary><div class="f" style="padding:6px 0 12px"><label>VIN<input id="n-vin" name="vin" autocomplete="off" autocapitalize="characters" maxlength="17" value="${v('vin')}"></label>${vinBtn('n')}<label>Palivo<select id="n-fuel" name="fuel">${opts(PAL,d.fuel,'Neuvedeno')}</select></label><label>Výkon (kW)<input id="n-kw" name="kw" inputmode="decimal" value="${v('kw')}"></label><label>Objem motoru (cm³)<input id="n-ccm" name="ccm" inputmode="numeric" value="${v('ccm')}"></label><label>První registrace<input id="n-reg" name="reg" type="date" value="${v('reg')}"></label><label>Barva<select id="n-color" name="color">${opts(COLN,d.color,'Neuvedena')}</select></label><label>Stav tachometru (km)<input id="n-km" name="km" inputmode="numeric" value="${v('km')}"></label>${regBox('n')}</div></details>`;
+ return page('Nová zakázka',`<form id="nf" class="narrow" style="margin-top:16px">${API?more:''}<div class="f"${API?' style="margin-top:14px"':''}>
+ <label>SPZ<input id="n-spz" name="spz" required autocomplete="off" autocapitalize="characters" value="${v('spz')}" placeholder="Např. 1J2 3456"></label>
+ 
+ 
+ <label>Auto<input id="n-car" name="car" required value="${v('car')}" placeholder="Značka, model, motor"></label>
+ <label>Zákazník<input id="n-name" name="name" value="${v('name')}"></label><label>Telefon<input id="n-phone" name="phone" type="tel" value="${v('phone')}"></label>
+ <p class="w2 mut" id="known" hidden></p>
+ <label class="w2">Co zákazník chce<textarea id="n-want" name="want" rows="3" placeholder="Jeho slovy, např. při brzdění to vpředu píská">${v('want')}</textarea></label>
+ <label>Slíbeno na den<input id="n-due" name="due" type="date" value="${v('due')}"></label><label>Hodina<input id="n-time" name="time" type="time" value="${v('time')}"></label>
+ <label>Místo<select id="n-lift" name="lift">${liftOpts(d.lift&&!busy(d.lift)?d.lift:'')}</select></label>
+ 
+ 
+ <label>Platnost STK do<input id="n-stk" name="stk" type="date" value="${v('stk')}"></label><p class="mut w2" style="font-size:15px">Měsíc před koncem se auto objeví v upozorněních.</p>
+ <label class="ckl w2"><input type="checkbox" id="n-prio" name="prio"${d.prio?' checked':''}>Spěchá</label></div>
+${API?'':more}
+ <h2 style="margin-top:22px">Úkony ze šablony</h2><p class="mut">Vyberte jednu nebo víc, úkony a díly se doplní samy.</p>
+ <div class="chips">${Object.keys(SABL).map((k,i)=>`<button type="button" class="b${(d.t||[]).includes(k)?' on':''}" aria-pressed="${(d.t||[]).includes(k)}" data-a="tpl" data-k="${k}">${k}</button>`).join('')}</div>
+ <div class="row" style="margin-top:26px"><button class="b pri">Založit zakázku</button><a class="b txt" href="#dilna">Zrušit</a></div></form>`);
+},
+upozorneni(){
+ const l=stkList();return page('Upozornění na STK',`<p class="mut">Auta, kterým platnost STK končí do měsíce nebo už skončila</p><div class="narrow" style="margin-top:20px">${l.length?`<ul class="li">${l.map(({a,o})=>{const n=a[0],w=a.find(x=>x.st!=='predano'),tel=String(n.phone||'').replace(/[^\d+]/g,'');return `<li><div class="ask" style="gap:10px;padding:16px 4px"><div class="row">${plate(o.spz)}<h3>${e(n.car)}</h3><span class="late">${stkIn(o.stk)}, ${full(stkD(o.stk))}</span></div><p>${e(n.name||'Zákazník neuveden')}${w?`, <a href="#z-${w.id}">auto je teď v dílně</a>`:''}</p><div class="row"><button class="b pri" data-a="stkmsg" data-id="${o.id}">Zkopírovat zprávu zákazníkovi</button>${tel?`<a class="b" href="tel:${e(tel)}">Zavolat ${e(n.phone)}</a>`:''}${w?'':`<button class="b" data-a="stknew" data-id="${o.id}">Založit zakázku na STK</button>`}<button class="b txt" data-a="stkok" data-id="${o.id}">Vyřízeno</button></div></div></li>`}).join('')}</ul>`:'<p>Teď nikomu STK nekončí. Datum doplníte při zakládání zakázky, auto se tu objeví měsíc předem.</p>'}</div>`);
+},
+nastaveni(){
+ const s=S(),ln=(g,t,add)=>`<section><h2>${t}</h2>${rows(s[g]).map(m=>`<div class="ln"><input data-s="${g}:${e(m.id)}" id="s-${e(m.id)}" value="${e(m.n)}" aria-label="Název"><button class="x" data-a="rm" data-g="${g}" data-k="${e(m.id)}" aria-label="Odebrat ${e(m.n)}">${I.x}</button></div>`).join('')}<button class="b" style="margin-top:10px" data-a="addset" data-g="${g}">${add}</button></section>`;
+ return page('Nastavení dílny',`<div class="set">${ln('lifts','Místa v dílně','Přidat místo')}
+ <section><h2>Práce a cena</h2><div class="f" style="margin-top:8px"><label>Hodinová sazba (Kč)<input id="s-rate" data-s="rate" inputmode="decimal" value="${s.rate||''}" placeholder="Doplňte"></label><label>Hodin práce na místě denně<input id="s-cap" data-s="cap" inputmode="decimal" value="${dec(s.cap||8)}"></label></div></section>
+ <section><h2>Data</h2><p class="mut" style="margin:6px 0 10px">${pl(list().length,'zakázka','zakázky','zakázek')} včetně předaných</p><button class="b" data-a="csv" id="csv"${dl?'':' hidden'}>Stáhnout zakázky pro Excel</button></section></div>`);
+},
+z(){
+ const o=O(ID);if(!o)return page('Zakázka nenalezena','<p style="margin:10px 0 18px">Mohl ji mezitím někdo smazat.</p><a class="b" href="#dilna">Zpět do dílny</a>');
+ const u=uk(o),dn=u.filter(i=>i.done).length,p=price(o),D=zav(o),all=u.length&&dn===u.length,tel=String(o.phone||'').replace(/[^\d+]/g,'');
+ return `<div class="ohead"><div class="wrap"><div><a class="back" href="#dilna">${I.back}Dílna</a><div>${plate(o.spz,1)}</div><h1>${e(o.car)}</h1><p class="mut">Zakázka ${e(o.num)}, ${e(o.name||'zákazník neuveden')}${tech(o)?`<br>${e(tech(o))}`:''}</p>
+ <dl><div><dt>Slíbeno</dt><dd>${dueTxt(o)}</dd></div><div><dt>Hotovo</dt><dd>${dn} z ${u.length}</dd></div><div><dt>Zbývá</dt><dd>${dec(left(o))} h</dd></div>${onLift(o)?`<div><dt>Místo</dt><dd>${e(liftN(o.lift))}</dd></div>`:''}${o.stk?`<div><dt>STK do</dt><dd class="${stkSoon(o.stk)?'late':''}">${full(stkD(o.stk))}</dd></div>`:''}</dl>
+ <div class="row">${takeB(o,'run')}${doneB(o,'run')}${onLift(o)?`<button class="b" data-a="free" data-id="${o.id}">Uvolnit místo</button>`:''}${tel?`<a class="b" href="tel:${e(tel)}">Zavolat ${e(o.phone)}</a>`:''}</div></div>
+ <div>${car(o)}<p class="cap">${zone?`${ZONA[zone]}: ${u.filter(i=>i.z===zone).map(i=>e(i.n)+(i.done?' (hotovo)':'')).join(', ')||'nic naplánováno'}`:'Červená část čeká na práci, bílá je hotová. Klepnutím ji vyberete.'}</p></div></div></div>
+ <div class="wrap"><div class="steps" role="group" aria-label="Stav zakázky">${STAV.map(([k,n])=>`<button data-a="move" data-id="${o.id}" data-k="${k}"${o.st===k?' aria-current="step"':''}>${n}</button>`).join('')}</div>
+ <div class="obody"><div>
+ ${all&&!['hotovo','predano'].includes(o.st)?`<div class="say row"><strong class="grow">Všechny úkony jsou hotové.</strong><button class="b pri" data-a="move" data-id="${o.id}" data-k="hotovo">Připravit k předání</button></div>`:''}
+ ${o.want?`<div class="say"><strong>Zákazník říká:</strong> ${e(o.want)}</div>`:''}
+ <section><h2>Úkony <span>zbývá ${dec(left(o))} h</span></h2>${u.length?`<ul class="li">${u.map(i=>check(o,i)).join('')}</ul>`:'<p class="mut">Přidejte první úkon, nebo použijte šablonu.</p>'}
+ <form class="add" id="fi"><input id="i-n" name="n" required placeholder="Nový úkon" aria-label="Nový úkon"><select id="i-z" name="z" aria-label="Část auta">${opts(ZONA,zone||'motor')}</select><input id="i-h" name="h" inputmode="decimal" placeholder="hod." aria-label="Hodiny"><button class="b">Přidat</button></form>
+ <div class="chips">${Object.keys(SABL).map(k=>`<button class="b" data-a="addtpl" data-k="${k}">${k}</button>`).join('')}</div></section>
+ <section><h2>Zjištěné závady <span>${cekaS(o).length?cekaS(o).length+' ke schválení':''}</span></h2><p class="mut" style="margin-bottom:8px">Co se našlo navíc a zákazník to musí odsouhlasit. Schválená závada se přidá mezi úkony.</p>
+ ${D.length?`<ul class="li">${D.map(i=>`<li><div class="ask"><div class="row"><strong class="grow">${e(i.n)}</strong><span class="sum">${kc((i.h||0)*S().rate+(i.m||0))}</span></div><div class="row">${i.ok==='ask'?`<button class="b" data-a="ok" data-i="${i.id}" data-k="yes">Schválil</button><button class="b" data-a="ok" data-i="${i.id}" data-k="no">Odmítl</button><span class="mut">${dec(i.h||0)} h práce</span>`:`<span class="tag">${i.ok==='yes'?'Schváleno':'Odmítnuto'}</span><button class="b txt" data-a="ok" data-i="${i.id}" data-k="ask">Změnit</button>`}</div></div></li>`).join('')}</ul>`:''}
+ <form class="add d" id="fd"><input id="d-n" name="n" required placeholder="Např. prasklá pružina vzadu" aria-label="Závada"><select id="d-z" name="z" aria-label="Část auta">${opts(ZONA,zone||'podvozek')}</select><input id="d-h" name="h" inputmode="decimal" placeholder="hod." aria-label="Hodiny"><input id="d-m" name="m" inputmode="decimal" placeholder="díly Kč" aria-label="Cena dílů"><button class="b">Přidat</button></form></section>
+ ${photoBox(o)}
+ <section><details${mem.get('det')==='1'?' open':''} id="det"><summary>Údaje o zakázce</summary><div class="f" style="margin-top:10px">
+ ${[['spz','SPZ'],['car','Auto'],['name','Zákazník'],['phone','Telefon','tel'],['due','Slíbeno na den','date'],['time','Hodina','time'],['plan','Den opravy','date'],['lift','Místo','',liftOpts(onLift(o)?o.lift:'',o.plan,o.id)],['km','Stav tachometru (km)'],['stk','Platnost STK do','date'],['vin','VIN'],['fuel','Palivo','',opts(PAL,o.fuel,'Neuvedeno')],['kw','Výkon (kW)'],['ccm','Objem motoru (cm³)'],['reg','První registrace','date'],['color','Barva','',opts(COLN,o.color,'Neuvedena')]].map(([k,n,t,op])=>`<label>${n}${op?`<select id="o-${k}" data-f="${k}">${op}</select>`:`<input id="o-${k}" data-f="${k}" type="${t||'text'}" value="${e(k==='stk'?stkD(o[k]):o[k])}">`}</label>${k==='vin'?vinBtn('o'):''}`).join('')}
+ ${regBox('o')}
+ ${o.stk&&minusM(stkD(o.stk))>today()?`<p class="w2" style="font-size:15px">Upozornění přijde ${full(minusM(stkD(o.stk)))}. <a href="${e(calUrl(o))}" target="_blank" rel="noopener">Přidat i do Google kalendáře</a></p>`:''}
+ <label class="w2">Co zákazník chce<textarea id="o-want" data-f="want" rows="3">${e(o.want)}</textarea></label><label class="w2">Poznámka dílny a stav vozu při příjmu<textarea id="o-note" data-f="note" rows="3">${e(o.note)}</textarea></label>
+ <label class="ckl w2"><input type="checkbox" id="o-prio" data-f="prio"${o.prio?' checked':''}>Spěchá</label></div>
+ <button class="b txt" style="margin-top:12px" data-a="del">${armed===o.id?'Opravdu smazat zakázku?':'Smazat zakázku'}</button></details></section>
+ </div><div>
+ <section><h2>Díly <span>${parts(o).length||''}</span></h2>${parts(o).length?`<ul class="li">${parts(o).map(x=>`<li><div class="part"><strong>${e(x.n)}</strong><br><label class="mut pc">${dec(x.q||1)} ks po <input id="c-${x.id}" data-c="${x.id}" inputmode="decimal" value="${x.c||''}" placeholder="0" aria-label="Cena za kus, ${e(x.n)}"> Kč</label></div><div class="act"><select id="p-${x.id}" data-p="${x.id}" aria-label="Stav dílu ${e(x.n)}">${opts(DIL,x.s)}</select><button class="x" data-a="rmpart" data-i="${x.id}" aria-label="Odebrat ${e(x.n)}">${I.x}</button></div></li>`).join('')}</ul>`:'<p class="mut">Žádné díly.</p>'}
+ <form class="add p" id="fp"><input id="p-n" name="n" required placeholder="Díl nebo číslo dílu" aria-label="Díl"><input id="p-q" name="q" inputmode="decimal" placeholder="ks" aria-label="Kusů"><input id="p-c" name="c" inputmode="decimal" placeholder="Kč / ks" aria-label="Cena za kus"><button class="b">Přidat</button></form></section>
+ <section><h2>Cena</h2><dl class="tot sum"><div><dt>Práce, ${dec(hours(o))} h${S().rate?' po '+kc(S().rate):''}</dt><dd>${S().rate?kc(p.w):'<a href="#nastaveni">doplnit sazbu</a>'}</dd></div><div><dt>Díly a materiál</dt><dd>${kc(p.m)}</dd></div>${cekaS(o).length?`<div><dt>Ke schválení</dt><dd>${kc(cekaS(o).reduce((n,i)=>n+(i.h||0)*S().rate+(i.m||0),0))}</dd></div>`:''}<div class="big"><dt>Odhad celkem</dt><dd>${kc(p.w+p.m)}</dd></div></dl></section>
+ <section><h2>Zpráva zákazníkovi</h2><div class="row" style="margin-bottom:8px">${[['prijem','Příjem'],['schval','Schválení'],['hotovo','Hotovo']].map(([k,n])=>`<button class="b${mk(o)===k?' on':''}" data-a="msg" data-k="${k}">${n}</button>`).join('')}</div><textarea id="m-text" rows="7" aria-label="Text zprávy">${e(text(o))}</textarea><button class="b pri" style="margin-top:8px" data-a="copymsg">Zkopírovat zprávu</button></section>
+ <section><h2>Průběh</h2><ul class="log">${Object.values(o.log||{}).filter(Boolean).sort((a,b)=>b.t-a.t).slice(0,10).map(l=>`<li><span class="mut">${stamp(l.t)}${l.w?', '+e(l.w):''}</span><br>${e(l.x)}</li>`).join('')}</ul></section>
+ </div></div></div>`;
+}};
+const mk=o=>msg||(cekaS(o).length?'schval':o.st==='hotovo'||o.st==='predano'?'hotovo':'prijem');
+function text(o){
+ const c=`${o.car||'vozidlo'}${o.spz?' ('+o.spz+')':''}`,p=price(o),a=cekaS(o),z='\n\nMS Motorsport',t=S().rate?p.w+p.m:0;
+ if(mk(o)==='schval')return a.length?`Dobrý den, na voze ${c} jsme při práci našli ještě:\n${a.map(i=>`- ${i.n}, ${S().rate||i.m?'cca '+kc((i.h||0)*S().rate+(i.m||0)):'cenu upřesníme'}`).join('\n')}\n\nMáme to rovnou opravit? Stačí odpovědět ano nebo ne.${z}`:`Dobrý den, na voze ${c} teď nemáme nic ke schválení.${z}`;
+ if(mk(o)==='hotovo')return `Dobrý den, ${c} je hotové a připravené k vyzvednutí.${t?` Předpokládaná cena je ${kc(t)}.`:''}${z}`;
+ return `Dobrý den, přijali jsme do servisu ${c}.${o.due?` Hotovo plánujeme ${fmt(day(o.due),{weekday:'long',day:'numeric',month:'numeric'})}${o.time?' v '+o.time:''}.`:''} Kdybychom našli něco navíc, ozveme se předem.${z}`;
+}
+const here=o=>onLift(o)&&occDay(o)===today(),canTake=o=>!here(o)&&!['hotovo','predano'].includes(o.st);
+const doneB=(o,c)=>here(o)&&!['hotovo','predano'].includes(o.st)?`<button class="b ${c||''}" data-a="move" data-id="${o.id}" data-k="hotovo">Hotovo</button>`:'';
+const takeB=(o,c)=>canTake(o)?`<button class="b ${c||''}" data-a="take" data-id="${o.id}">Převzít zakázku</button>`:'';
+function takeUI(o,l){ // známá zakázka: vybírá se zdviž, známá zdviž: vybírá se zakázka
+ const t=$('#take'),w=live().filter(canTake).sort(byDue);
+ t.innerHTML=o?`<h2 id="tk-h">Kam postavíte ${e(o.car||o.spz)}?</h2><p class="mut">Zakázka se přesune do opravy.</p><div class="o">${LZ().map(z=>{const b=busy(z.id,'',o.id);return `<button data-a="takeok" data-id="${o.id}" data-l="${e(z.id)}"><strong>${e(z.n)}</strong><span>${b?`Stojí tam ${e(b.spz||b.car)}, uvolnit a postavit sem toto auto`:'Volné'}</span></button>`}).join('')}</div><button class="b" data-a="takeno">Zrušit</button>`
+ :`<h2 id="tk-h">Kterou zakázku přebíráte?</h2><p class="mut">Místo ${e(liftN(l))}</p><div class="o">${w.map(x=>`<button data-a="takeok" data-id="${x.id}" data-l="${e(l)}">${plate(x.spz)}<strong>${e(x.car)}</strong><span>${stavName(x.st)}, ${dueTxt(x)}</span></button>`).join('')||'<p>Žádná zakázka nečeká.</p>'}</div><button class="b" data-a="takeno">Zrušit</button>`;
+ if(!t.open)t.showModal();
+}
+const check=(o,i,only)=>`<li><button class="ck" role="checkbox" aria-checked="${!!i.done}" data-a="check" data-id="${o.id}" data-i="${i.id}"><i>${I.ok}</i>${icoOf(i)}<span><strong>${e(i.n)}</strong><small>${ZONA[i.z]||''}${i.h?', '+dec(i.h)+' h':''}${i.done?', hotovo '+stamp(i.done):''}</small></span></button>${only?'':`<button class="x" data-a="rmitem" data-i="${i.id}" aria-label="Odebrat ${e(i.n)}">${I.x}</button>`}</li>`;
+function vehs(){
+ const g={};for(const o of list().filter(o=>hit(o,q)).sort((a,b)=>b.created-a.created))(g[o.spz||o.id]??=[]).push(o);
+ return Object.values(g).map(a=>{const o=a[0],stk=a.find(x=>x.stk)?.stk;return `<article class="veh">${miniCar(o)}${plate(o.spz)}<div><h3>${e(o.car)}</h3><span class="mut">${e([tech(o),o.km&&o.km+' km'].filter(Boolean).join(', '))}</span></div><div>${e(o.name)}<br><span class="mut">${e(o.phone)}</span></div><div>${stk?`<span class="${stkSoon(stk)?'late':'mut'}">STK do ${full(stkD(stk))}</span>`:''}</div><ul>${a.map(x=>`<li><a href="#z-${x.id}">${fmt(new Date(x.created),{day:'numeric',month:'numeric',year:'numeric'})}</a> ${e(x.want||uk(x).map(i=>i.n).join(', ')||'bez popisu')} <span class="mut">${stavName(x.st)}</span></li>`).join('')}</ul></article>`}).join('')||`<p class="mut">${q?'Nic neodpovídá hledání.':'Vozidla se sem doplní z první zakázky.'}</p>`;
+}
+
+/* ---------- Vykreslení ---------- */
+let dl=null,down=false,drag=null,st0;
+const editing=()=>{const a=document.activeElement;return a&&$('#main').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='checkbox'};
+function soft(){clearTimeout(st0);st0=setTimeout(()=>{if(down||drag)return soft();if(!editing()&&V!=='nova')draw()},220)}
+function draw(top){
+ if(!ready)return;
+ const a=document.activeElement,k=$('#main').contains(a)?a.id?'#'+a.id:a.dataset?.a?`[data-a="${a.dataset.a}"]`+['id','i','k','l'].map(x=>a.dataset[x]!=null?`[data-${x}="${CSS.escape(a.dataset[x])}"]`:'').join(''):'':'';
+ const keep=Object.fromEntries($$('#main form:not(#nf) input,#main form:not(#nf) select').map(x=>[x.id,x.value])),sl=$('#cols')?.scrollLeft||0,ss=$('.steps')?.scrollLeft;
+ const miss=live().flatMap(parts).filter(p=>p.s==='chybi').length;
+ $('#nav').innerHTML=NAV.map(([h,n,d])=>`<a href="#${h}"${V===h||V==='z'&&h==='zakazky'?' aria-current="page"':''}><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${n}${h==='dily'&&miss?`<b aria-label="${miss} objednat">${miss}</b>`:''}</a>`).join('');
+ const sn=stkList().length,bl=$('#bell'),bb=$('b',bl);bb.textContent=sn;bb.hidden=!sn;bl.setAttribute('aria-label',`Upozornění na STK: ${sn}`);V==='upozorneni'?bl.setAttribute('aria-current','page'):bl.removeAttribute('aria-current');
+ const demo=list().filter(o=>o.demo).length,N=$('#note .wrap'),nt=[];
+ if(DEMO)$('#again').hidden=false;
+ else if(!db)nt.push('<span class="grow">Zakázky se teď ukládají jen v tomto prohlížeči, ostatní je neuvidí.</span>');
+ if(!DEMO&&demo&&V==='dilna')nt.push(`<span class="grow">V dílně jsou ukázkové zakázky, ať je vidět, jak to funguje.</span><button class="b" data-a="demo">${armed==='demo'?'Opravdu smazat ukázku?':'Smazat ukázku'}</button>`);
+ N.innerHTML=nt.join('');$('#note').hidden=!nt.length;
+ const sc=Object.fromEntries($$('[data-sc]').map(x=>[x.dataset.sc,x.scrollLeft]));$('#main').innerHTML=(views[V]||views.dilna)();fillPh();$$('[data-sc]').forEach(x=>{if(sc[x.dataset.sc])x.scrollLeft=sc[x.dataset.sc]});
+ if(!top){for(const i in keep){const x=i&&document.getElementById(i);if(x&&x.form)x.value=keep[i]}if($('#cols'))$('#cols').scrollLeft=sl;if($('.steps')&&ss!=null)$('.steps').scrollLeft=ss;if(k)$(k)?.focus({preventScroll:true})}
+ else{scrollTo(0,0);const c=$('.steps [aria-current]');if(c)c.parentNode.scrollLeft=c.offsetLeft-c.parentNode.offsetLeft-60}
+}
+function go(){if($('#take').open)$('#take').close();if($('#view').open)$('#view').close();const h=location.hash.slice(1);if(h.startsWith('z-')){V='z';ID=h.slice(2)}else V=views[h]&&h!=='z'?h:'dilna';if(V!=='zakazky'&&V!=='vozidla')q='';zone='';msg='';armed='';draw(true)}
+const temaB=()=>{const t=document.documentElement.dataset.tema==='svetla'?'Přepnout na tmavý vzhled':'Přepnout na světlý vzhled',b=$('#tema');b.title=t;b.setAttribute('aria-label',t)};temaB();
+addEventListener('hashchange',go);
+const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch{toast('Kopírování prohlížeč nepovolil. Označte text a zkopírujte ho ručně.')}};
+function useTpl(names,base=0){const items={},pt={};let n=base;for(const k of names){for(const[x,z,h]of SABL[k].u)if(!Object.values(items).some(i=>i.n===x))items[uid()+n]={n:x,z,h,o:n++};for(const[x,qn]of SABL[k].d)if(!Object.values(pt).some(i=>i.n===x))pt[uid()+n]={n:x,q:qn,s:'chybi',o:n++}}return{items,parts:pt}}
+
+/* ---------- Akce ---------- */
+const act={
+vinget(d){getVin(d.k)},
+pcar(d){pTo=d.id;pKind='prijem';const f=$('#file');f.value='';f.click()},
+tema(){const l=document.documentElement,sv=l.dataset.tema!=='svetla';if(sv)l.dataset.tema='svetla';else delete l.dataset.tema;mem.set('tema',sv?'svetla':'tmava');temaB()},
+eg(d,b){const s=$('#say');s.value=b.textContent;s.focus();hint()},
+hotmsg(d){const m0=msg;msg='hotovo';const t=text(O(d.id));msg=m0;copy(t,'Zpráva pro zákazníka je zkopírovaná.')},
+take(d){d.id?takeUI(O(d.id)):takeUI(null,d.l)},takeno(){$('#take').close()},
+takeok(d){
+ $('#take').close();const o=O(d.id),l=d.l,b=l&&busy(l,'',o.id),old={st:o.st,lift:o.lift||'',plan:o.plan||''},bo=b&&{lift:b.lift,plan:b.plan||''};
+ if(b)write(b.id,merge({lift:'',plan:'',},log(`Místo ${liftN(l)} uvolněno pro ${o.spz||o.car}`)));
+ upd(o.id,{lift:l,plan:today(),...(o.st==='diag'?{}:{st:'oprava'})},`Zakázka převzata${l?', '+liftN(l):''}`);
+ toast(`${o.spz||o.car} převzato${l?', '+liftN(l):''}.`,()=>{upd(o.id,old,'Převzetí vráceno');if(b)upd(b.id,bo,'Vráceno na zdviž')});
+},
+padd(){pTo=ID;pKind=pk;const f=$('#file');f.value='';f.click()},
+pshow(d){showPh(d.i)},pclose(){$('#view').close()},
+pnav(d){const l=photos(O(ID)),i=l.findIndex(p=>p.id===cur);showPh(l[(i+ +d.k+l.length)%l.length].id)},
+async pdel(){const b=$('#v-del');if(b.textContent==='Smazat'){b.textContent='Opravdu smazat?';return}const l=photos(O(ID)),i=l.findIndex(p=>p.id===cur),p=l[i],n=l[i+1]||l[i-1];write(ID,merge({photos:{[cur]:{off:true}}},log('Smazána fotka')));dropPhoto(p);draw();n?showPh(n.id):$('#view').close()},
+regopen(d){const v=$('#'+d.k+'-vin').value.trim();if(v)copy(v,'VIN je zkopírovaný, vložte ho do registru.');else toast('VIN tu zatím není vyplněný, zadejte ho až v registru.')},
+stkmsg(d){copy(stkText(O(d.id)),'Zpráva o STK je zkopírovaná.')},
+stkok(d){const o=O(d.id);upd(d.id,{stkOk:o.stk},'Upozornění na STK vyřízeno');toast('Upozornění je vyřízené.',()=>upd(d.id,{stkOk:null}))},
+stknew(d){const o=O(d.id);mem.set('draft',JSON.stringify({spz:o.spz,car:o.car,name:o.name,phone:o.phone,vin:o.vin,fuel:o.fuel,kw:o.kw,ccm:o.ccm,reg:o.reg,color:o.color,stk:stkD(o.stk),want:'Příprava na STK',t:['Příprava na STK']}));location.hash='nova'},
+reset(){const d=demoData();raw=d.raw;sraw=d.s;saveLocal();idb('readwrite',s=>s.clear()).catch(()=>{});location.hash='dilna';go();toast('Ukázka je zase na začátku.')},
+move(d){const o=O(d.id),old=o.st;if(old===d.k)return;const p={st:d.k};const fr=['hotovo','predano'].includes(d.k)&&onLift(o)?o.lift:'';if(['hotovo','predano'].includes(d.k))p.lift='';if(d.k==='predano')p.out=Date.now();upd(d.id,p,'Stav: '+stavName(d.k));toast(`${o.spz||o.car}: ${stavName(d.k)}${fr?`. Místo ${liftN(fr)} je volné.`:''}${['hotovo','predano'].includes(d.k)&&uk(o).some(i=>!i.done)?` Neodškrtnuto: ${pl(uk(o).filter(i=>!i.done).length,'úkon','úkony','úkonů')}.`:''}`,()=>upd(d.id,{st:old,...(fr&&!busy(fr,o.plan,o.id)?{lift:fr}:{})},'Stav vrácen: '+stavName(old)))},
+check(d){const o=O(d.id),i=o.items[d.i],on=!i.done;hitZ=on?i.z:'';hitI=on?d.id+d.i:'';clearTimeout(act.ht);act.ht=setTimeout(()=>{hitI='';hitZ='';if(V==='dilna')soft()},900);upd(d.id,{items:{[d.i]:{done:on?Date.now():null,by:on?me():null}},...(on&&['prijem','diag'].includes(o.st)&&uk(o).length>1&&i.z!=='elektro'?{st:'oprava'}:{})},(on?'Hotovo: ':'Znovu otevřeno: ')+i.n)},
+free(d){const o=O(d.id),l=o.lift,pn=o.plan||'';upd(d.id,{lift:'',plan:''},`Uvolněno místo ${liftN(l)}`);toast(`Místo ${liftN(l)} je volné.`,()=>{const b=busy(l,pn,o.id);b?toast(full1(l,pn,b)):upd(d.id,{lift:l,plan:pn})})},
+zone(d){zone=zone===d.k?'':d.k;draw();if(zone){$('#i-z').value=zone;$('#d-z').value=zone}},
+week(d){wk=d.k==='0'?0:wk+ +d.k;draw()},msg(d){msg=d.k;draw()},
+part(d){const p=O(d.id).parts[d.i],old=p.s;upd(d.id,{parts:{[d.i]:{s:d.k}}},`${p.n}: ${DIL[d.k].toLowerCase()}`);toast(`${p.n}: ${DIL[d.k].toLowerCase()}`,()=>upd(d.id,{parts:{[d.i]:{s:old}}}))},
+rmitem(d){const n=O(ID).items[d.i].n,id=ID;upd(id,{items:{[d.i]:{off:true}}},'Odebrán úkon: '+n);toast('Úkon odebrán',()=>upd(id,{items:{[d.i]:{off:null}}}))},
+rmpart(d){const n=O(ID).parts[d.i].n,id=ID;upd(id,{parts:{[d.i]:{off:true}}},'Odebrán díl: '+n);toast('Díl odebrán',()=>upd(id,{parts:{[d.i]:{off:null}}}))},
+ok(d){upd(ID,{items:{[d.i]:{ok:d.k}}},{yes:'Zákazník schválil: ',no:'Zákazník odmítl: ',ask:'Znovu ke schválení: '}[d.k]+O(ID).items[d.i].n)},
+addtpl(d){const o=O(ID),t=useTpl([d.k],Date.now()%1e9);const have=new Set([...uk(o),...parts(o)].map(x=>x.n));for(const g of['items','parts'])for(const k in t[g])if(have.has(t[g][k].n))delete t[g][k];const n=Object.keys(t.items).length;if(!n)return toast('Úkony z této šablony už v zakázce jsou.');upd(ID,t,'Přidána šablona: '+d.k);toast(`Přidáno: ${pl(n,'úkon','úkony','úkonů')}`)},
+tpl(d,b){const f=draftNow();f.t=f.t.includes(d.k)?f.t.filter(x=>x!==d.k):[...f.t,d.k];b.classList.toggle('on');b.setAttribute('aria-pressed',f.t.includes(d.k));mem.set('draft',JSON.stringify(f))},
+copymsg(){copy($('#m-text').value,'Zpráva je zkopírovaná.')},
+copyparts(){copy(live().flatMap(o=>parts(o).filter(p=>p.s==='chybi').map(p=>`${dec(p.q||1)} ks ${p.n}, ${o.car} ${o.spz}${o.vin?', VIN '+o.vin:''}`)).join('\n'),'Seznam dílů je zkopírovaný.')},
+del(){if(armed!==ID){armed=ID;return draw()}photos(O(ID)).forEach(dropPhoto);write(ID,null,'del');toast('Zakázka je smazaná.');location.hash='dilna'},
+demo(){if(armed!=='demo'){armed='demo';return draw()}armed='';for(const o of list().filter(o=>o.demo))write(o.id,null,'del');draw();toast('Ukázka je smazaná, dílna je připravená.')},
+addset(d){const id=uid(),n=rows(S()[d.g]).length+1;writeS({[d.g]:{[id]:{n:(d.g==='mechs'?'Mechanik ':'Místo ')+n,o:Date.now()}}});draw();$('#s-'+id)?.select()},
+rm(d){if(rows(S()[d.g]).length<2)return toast('Alespoň jedna položka musí zůstat.');writeS({[d.g]:{[d.k]:{off:true}}});draw();toast('Odebráno',()=>{writeS({[d.g]:{[d.k]:{off:null}}});draw()})},
+async csv(){const c=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const r=[['Zakázka','Přijato','SPZ','VIN','Auto','Palivo','Výkon kW','Zákazník','Telefon','Stav','Termín','STK do','Požadavek','Úkony','Díly','Hodiny plán','Práce Kč','Materiál Kč'],...list().sort((a,b)=>a.created-b.created).map(o=>[o.num,iso(new Date(o.created)),o.spz,o.vin,o.car,o.fuel,o.kw,o.name,o.phone,stavName(o.st),o.due,stkD(o.stk),o.want,uk(o).map(i=>i.n).join(', '),parts(o).map(p=>p.n).join(', '),dec(hours(o)),Math.round(price(o).w),Math.round(price(o).m)])].map(x=>x.map(c).join(';')).join('\r\n');try{await dl.save({filename:'ms-motorsport-zakazky-'+today()+'.csv',data:'\ufeff'+r})}catch{toast('Soubor se neuložil.')}}
+};
+addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const k=b.dataset.a;if(armed&&!['del','demo'].includes(k))armed='';act[k](b.dataset,b)});
+addEventListener('keydown',ev=>{if(API&&ev.key==='Enter'&&/^[no]-vin$/.test(ev.target.id)){ev.preventDefault();getVin(ev.target.id[0])}});
+addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches?.('.z')){ev.preventDefault();act.zone(ev.target.dataset)}});
+const draftNow=()=>{const f=$('#nf'),d=Object.fromEntries(new FormData(f));d.t=$$('[data-a=tpl].on',f).map(b=>b.dataset.k);return d};
+addEventListener('input',ev=>{const t=ev.target;
+ if(t.dataset.reg)return takeReg(t);
+ if(t.id==='q'){q=t.value;$('#cols').innerHTML=cols()}
+ if(t.id==='qv'){q=t.value;$('#vehs').innerHTML=vehs()}
+ if(t.form?.id==='nf'){if(t.id==='n-spz')known(t.value);mem.set('draft',JSON.stringify(draftNow()))}
+});
+function known(v){const s=plateFmt(v),o=s.length>4&&list().filter(x=>x.spz===s).sort((a,b)=>b.created-a.created)[0],k=$('#known');k.hidden=!o;for(const x of $$('#nf [data-auto]')){if(x.value===x.dataset.auto)x.value='';delete x.dataset.auto}const put=(f,v)=>{const x=$('#n-'+f);if(v&&!x.value){x.value=v;x.dataset.auto=v}};if(!o)return;for(const f of['car','name','phone','vin','fuel','kw','ccm','reg','color'])put(f,o[f]);const sk=list().filter(x=>x.spz===s&&x.stk).sort((a,b)=>b.created-a.created)[0];if(sk)put('stk',stkD(sk.stk));k.textContent=`Toto auto už tu bylo ${fmt(new Date(o.created),{day:'numeric',month:'numeric',year:'numeric'})}: ${o.want||uk(o).map(i=>i.n).join(', ')}`}
+addEventListener('keydown',ev=>{if($('#view').open&&ev.target.id!=='v-kind'&&/^Arrow(Left|Right)$/.test(ev.key)){ev.preventDefault();act.pnav({k:ev.key==='ArrowLeft'?-1:1})}});
+addEventListener('change',ev=>{const t=ev.target,d=t.dataset;
+ if(t.id==='file'){if(t.files.length)addPhotos([...t.files],pTo,pKind)}
+ else if(t.id==='ph-kind')pk=t.value;
+ else if(t.id==='v-kind'){write(ID,{photos:{[cur]:{k:t.value}}});draw()}
+ else if(t.id==='fm'){fm=t.value;$('#cols').innerHTML=cols()}
+ else if(d.reg)return;
+ else if(d.f){const v=d.f==='vin'?t.value.toUpperCase().replace(/\s/g,''):t.type==='checkbox'?t.checked:d.f==='spz'?plateFmt(t.value):t.value.trim();const o=O(ID);if(d.f==='plan'||d.f==='lift'){const li=d.f==='lift'?v:onLift(o)?o.lift:'',pd=d.f==='plan'?v:o.plan,b=li&&busy(li,pd,ID);if(b){toast(full1(li,pd,b));t.value=o[d.f]||'';return}if(d.f==='lift'&&v){t.blur();if(['hotovo','predano'].includes(o.st)){toast('Auto je hotové. Nejdřív změňte stav zakázky.');return draw()}if(!o.plan||o.plan<today())write(ID,{plan:today()})}}
+  write(ID,merge({[d.f]:v},log('Upraveno: '+(t.closest('label').firstChild.textContent||'Spěchá').trim())));soft()}
+ else if(d.p){const p=O(ID).parts[d.p];write(ID,merge({parts:{[d.p]:{s:t.value}}},log(`${p.n}: ${DIL[t.value].toLowerCase()}`)));t.blur();draw()}
+ else if(d.c){write(ID,{parts:{[d.c]:{c:num(t.value)}}});soft()}
+ else if(d.s){const[g,k]=d.s.split(':');if(k){if(t.value.trim())writeS({[g]:{[k]:{n:t.value.trim()}}})}else writeS({[g]:num(t.value)})}
+});
+addEventListener('focusout',soft);
+addEventListener('toggle',ev=>{if(ev.target.id==='det')mem.set('det',ev.target.open?'1':'0')},true);
+addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,d=Object.fromEntries(new FormData(f)),k=uid(),ord=Date.now();
+ if(f.id==='nf'){
+  const lf=d.lift&&!busy(d.lift)?d.lift:'';if(d.lift&&!lf)toast(full1(d.lift,'',busy(d.lift))+' Zakázka je založená bez místa.');
+  const t=draftNow().t,id=uid();
+  write(id,{num:nextNum(),st:'prijem',created:ord,spz:plateFmt(d.spz),car:d.car.trim(),name:d.name.trim(),phone:d.phone.trim(),want:d.want.trim(),due:d.due,time:d.time,lift:lf,plan:lf?today():'',km:d.km.trim(),prio:!!d.prio,vin:(d.vin||'').toUpperCase().replace(/\s/g,''),fuel:d.fuel,kw:d.kw.trim(),ccm:d.ccm.trim(),reg:d.reg,color:d.color,stk:d.stk||'',...useTpl(t),...log('Zakázka založena')},'set');
+  mem.set('draft','{}');location.hash='z-'+id;return}
+ const n=d.n.trim();if(!n)return;
+ if(f.id==='fi')write(ID,merge({items:{[k]:{n,z:d.z,h:num(d.h),o:ord}}},log('Přidán úkon: '+n)));
+ if(f.id==='fd')write(ID,merge({items:{[k]:{n,z:d.z,h:num(d.h),m:num(d.m),ok:'ask',o:ord}}},log('Nalezena závada: '+n)));
+ if(f.id==='fp'){const x=parts(O(ID)).find(p=>p.n.toLowerCase()===n.toLowerCase());write(ID,{parts:{[x?x.id:k]:x?{...(d.q?{q:num(d.q)}:{}),...(d.c?{c:num(d.c)}:{})}:{n,q:num(d.q)||1,c:num(d.c),s:'chybi',o:ord}}})}
+ $$('input',f).forEach(i=>i.value='');draw();$('input',$('#'+f.id)).focus({preventScroll:true});
+});
+/* Přetahování */
+addEventListener('pointerdown',()=>down=true,true);for(const x of['pointerup','pointercancel','dragend'])addEventListener(x,()=>setTimeout(()=>down=false),true);
+addEventListener('dragstart',ev=>{const c=ev.target.closest?.('[data-drag]');if(!c)return;drag=c.dataset.drag;c.classList.add('drag');ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',drag)});
+addEventListener('dragover',ev=>{const s=drag&&ev.target.closest?.('[data-drop]');if(!s)return;ev.preventDefault();if(!s.classList.contains('drop')){$$('.drop').forEach(x=>x.classList.remove('drop'));s.classList.add('drop')}});
+addEventListener('drop',ev=>{const s=drag&&ev.target.closest?.('[data-drop]');if(!s)return;ev.preventDefault();const id=drag,[t,a,b]=s.dataset.drop.split(':');drag=null;if(t==='st')act.move({id,k:a});else if(t==='off'){if(onLift(O(id)))act.free({id})}else{const x=busy(b,a,id);if(x)return toast(full1(b,a,x));if(['hotovo','predano'].includes(O(id).st))return toast('Auto je hotové. Nejdřív změňte stav zakázky.');if(a<today())return toast('Tento den už minul. Vyberte dnešek nebo pozdější den.');upd(id,{plan:a,lift:b},`${liftN(b)}, ${dayName(a)}`)}});
+addEventListener('dragend',()=>{drag=null;$$('.drop,.drag').forEach(x=>x.classList.remove('drop','drag'))});
+let dnes=today();setInterval(()=>{if(V==='dilna')soft();if(today()!==dnes){dnes=today();soft()}},6e4);
+
+/* ---------- Příkaz jednou větou ---------- */
+const sm=(a,b)=>{const n=Math.min(a.length,b.length,4);return n>2&&a.slice(0,n)===b.slice(0,n)},wd=s=>nd(s).split(/[^a-z0-9]+/).filter(Boolean);
+const STOP=/^(na|do|v|ve|se|si|je|u|a|pro|z|ze|uz|auto|zakazk\w*|dilna|dilnu|dilne|zdviz\w*|ks|prosim|to)$/;
+function whichCar(ws){const j=ws.join('');let best=[],top=0;for(const o of live()){const pz=nd(o.spz).replace(/\s/g,''),ks=wd(o.car+' '+o.name);let s=pz&&(j.includes(pz)||ws.some(w=>w.length>3&&/\d/.test(w)&&pz.includes(w)))?9:0;s+=ws.filter(w=>w.length>2&&ks.some(k=>k.length>2&&(w.length<4||k.length<4?w===k:sm(w,k)))).length;if(s>top){top=s;best=[o]}else if(s&&s===top)best.push(o)}if(best.length>1){const h=best.filter(here);if(h.length===1)best=h}return best}
+function whenIs(n){let d='',t='';const dm=n.match(/\b(\d{1,2})\.\s?(\d{1,2})\.?(?!\d)/),dn=['nedel','pondel','uter','stred','ctvrt','patek','sobot'];if(/\bdnes/.test(n))d=today();else if(/\bpozitri/.test(n))d=plus(today(),2);else if(/\bzitra/.test(n))d=plus(today(),1);else if(dm&&+dm[2]<13&&+dm[2]>0&&+dm[1]>0&&+dm[1]<32){const y=+today().slice(0,4),q=y+'-'+dm[2].padStart(2,'0')+'-'+dm[1].padStart(2,'0');d=q<today()?(y+1)+q.slice(4):q}else{const i=dn.findIndex(x=>new RegExp('\\b'+x).test(n));if(i>=0){d=plus(today(),1);while(day(d).getDay()!==i)d=plus(d,1)}}
+ const hm=n.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/)||n.match(/\bv(?:e)? ([01]?\d|2[0-3])(?: hod\w*)?(?![\d.:])\b/);if(hm)t=hm[1].padStart(2,'0')+':'+(hm[2]||'00');return{d,t}}
+const noWhen=s=>s.replace(/\b(dnes|zítra|zitra|pozítří|pozitri|(?:v |ve )?(?:pondělí|pondeli|úterý|utery|středu|stredu|čtvrtek|ctvrtek|pátek|patek|sobotu|neděli|nedeli))(?![\p{L}])/giu,' ').replace(/\b\d{1,2}\.\s?\d{1,2}\.?(?!\d)/g,' ').replace(/\b(?:ve? )?\d{1,2}:\d{2}\b/gi,' ').replace(/(^|\s)ve? \d{1,2}(\s*hod\w*)?(?=\s|$)/gi,' ');
+const bad=t=>({no:1,t}),cap1=s=>s?s[0].toUpperCase()+s.slice(1):s;
+function understand(seg,ctx){
+ const raw=seg.trim(),n=nd(raw);if(!raw)return null;
+ if(/^(nova? zakazk|prijem|prijm|zaloz)/.test(n)){
+  let r=raw.replace(/^\S+(\s+zak[aá]zk\S*)?/iu,''),spz='';r=r.replace(/(^|\s)(\d[a-z][a-z0-9])\s?(\d{4})(?=\s|$)/i,(m,a,b,c)=>{spz=(b+' '+c).toUpperCase();return ' '});
+  const w=whenIs(nd(r));r=noWhen(r);const tp=[];r=r.split(/\s+/).filter(x=>{const k=x&&nd(x).length>3&&Object.keys(SABL).find(s=>wd(s).some(y=>y.length>3&&sm(y,nd(x))));if(k){if(!tp.includes(k))tp.push(k);return false}return x&&!/^(a|na|do)$/i.test(x)}).join(' ');
+  if(!spz&&!r)return bad('Nová zakázka: napište SPZ nebo auto');
+  const id=uid(),old=spz&&list().filter(o=>o.spz===spz).sort((a,b)=>b.created-a.created)[0];
+  return{t:'Nová zakázka',s:[spz,cap1(r)||old?.car,tp.join(', '),w.d&&dayName(w.d),w.t].filter(Boolean).join(', '),run:()=>{const o={num:nextNum(),st:'prijem',created:Date.now(),spz,car:cap1(r)||old?.car||'Vozidlo',want:'',due:w.d,time:w.t,...(old?Object.fromEntries(['name','phone','vin','fuel','kw','ccm','reg','stk','color'].map(k=>[k,old[k]||''])):{}),...useTpl(tp),...log('Zakázka založena příkazem')};write(id,o,'set');return()=>write(id,null,'del')}}}
+ const wsR=raw.split(/\s+/),W=wsR.map(x=>nd(x).replace(/[^a-z0-9:.]/g,''));
+ const V=[['take',/^(prevz|prebir|zacin|postav|zved)/],['give',/^(preda[nlt]|vyzved)/],['done',/^(hotov|dokonc|udelan)/],['came',/^(doraz|prisl|dosl)/],['order',/^(objedn|dokoup|chyb)/],['flaw',/^(zavad|nasel|nasl)/],['when',/^(termin|slib|slib\w*)/],['task',/^(prid|ukol|jeste|udelat)/]];
+ const vb=V.find(([,x])=>W.some(w=>x.test(w)))?.[0]||'',vx=V.find(v=>v[0]===vb)?.[1];
+ const lf=!vb||vb==='take'?LZ().find(l=>{const s=wd(l.n)[0]||'';return s.length>2&&W.some(w=>s.length<4?w===s:w.startsWith(s.slice(0,-1)))}):null;
+ const free=W.map((w,i)=>({w,r:wsR[i]})).filter(x=>x.w&&!STOP.test(x.w)&&!(vx&&vx.test(x.w))&&!(lf&&(wd(lf.n)[0].length<4?x.w===wd(lf.n)[0]:x.w.startsWith(wd(lf.n)[0].slice(0,-1)))));
+ let c=whichCar(free.map(x=>x.w)),o=c.length===1?c[0]:null;if(!c.length&&ctx.o)o=O(ctx.o);
+ if(c.length>1)return bad('Víc aut: '+c.slice(0,3).map(x=>x.spz||x.car).join(', ')+'. Napište SPZ.');
+ if(!o)return bad('Které auto? Napište značku nebo SPZ.');ctx.o=o.id;
+ const own=wd(o.car+' '+o.name+' '+o.spz),pz=nd(o.spz).replace(/\s/g,''),rest=free.filter(x=>!own.some(k=>k===x.w||(k.length>3&&x.w.length>3&&sm(k,x.w)))&&!(x.w.length>2&&pz.includes(x.w))),txt=noWhen(rest.map(x=>x.r).join(' ')).trim(),nm=o.spz||o.car,id=o.id;
+ const go1=(patch,undo,note)=>{write(id,merge(patch,log(note)));return()=>write(id,merge(undo,log('Vráceno: '+note)))};
+ const match=a=>{const t=rest.map(x=>x.w).filter(w=>w.length>2);if(!t.length)return[];let m=0,r=[];for(const i of a){const s=t.filter(w=>wd(i.n).some(k=>k.length>2&&sm(w,k))).length;if(s>m){m=s;r=[i]}else if(s&&s===m)r.push(i)}return r};
+ if(vb==='take'||!vb&&lf){const l=lf||LZ().find(z=>!busy(z.id));if(!l)return bad('Všechna místa jsou obsazená. Napište, kam auto patří.');if(here(o)&&o.lift===l.id)return bad(`${nm} už stojí na místě ${l.n}`);const b=busy(l.id,'',id);return{t:'Převzít',s:`${nm}, ${l.n}${b?`, uvolní ${b.spz||b.car}`:''}`,run:()=>{const b=busy(l.id,'',id),ob=b&&{lift:b.lift,plan:b.plan||''},oo={st:o.st,lift:o.lift||'',plan:o.plan||''};if(b)write(b.id,merge({lift:'',plan:'',},log(`Uvolněno místo ${l.n}`)));const u=go1({lift:l.id,plan:today(),...(o.st==='diag'?{}:{st:'oprava'})},oo,'Zakázka převzata, '+l.n);return()=>{u();if(b)write(b.id,ob)}}}}
+ const fin=k=>({t:k==='hotovo'?'Auto hotové':'Předáno',s:`${nm}${onLift(o)?`, uvolní se místo ${liftN(o.lift)}`:''}`,run:()=>go1({st:k,lift:'',...(k==='predano'?{out:Date.now()}:{})},{st:o.st,lift:o.lift||''},'Stav: '+stavName(k))});
+ if(vb==='give')return fin('predano');
+ if(vb==='done'){if(!txt)return fin('hotovo');const m=match(uk(o).filter(i=>!i.done));if(!m.length)return bad(`${nm}: otevřený úkon „${txt}“ tu není`);return{t:pl(m.length,'Úkon hotový','úkony hotové','úkonů hotových').replace(/^1 /,''),s:`${nm}, ${m.map(i=>i.n).join(', ')}`,run:()=>go1({items:Object.fromEntries(m.map(i=>[i.id,{done:Date.now()}]))},{items:Object.fromEntries(m.map(i=>[i.id,{done:null}]))},'Hotovo: '+m.map(i=>i.n).join(', '))}}
+ if(vb==='came'){const w=parts(o).filter(p=>['obj','chybi'].includes(p.s)),m=txt?match(w):w;if(!m.length)return bad(`${nm}: takový díl na cestě není`);return{t:'Díl dorazil',s:`${nm}, ${m.map(p=>p.n).join(', ')}`,run:()=>go1({parts:Object.fromEntries(m.map(p=>[p.id,{s:'sklad'}]))},{parts:Object.fromEntries(m.map(p=>[p.id,{s:p.s}]))},'Skladem: '+m.map(p=>p.n).join(', '))}}
+ if(vb==='when'){const w=whenIs(n);if(!w.d&&!w.t)return bad('Napište den nebo hodinu, třeba zítra 14:00');return{t:'Termín',s:`${nm}, ${[w.d&&dayName(w.d),w.t].filter(Boolean).join(' ')}`,run:()=>go1({...(w.d?{due:w.d}:{}),...(w.t?{time:w.t}:{})},{due:o.due||'',time:o.time||''},'Změněn termín')}}
+ if(['order','flaw','task'].includes(vb)){let q=1,x=txt.replace(/(?:^|\s)(\d{1,2})\s?(?:x|ks)?(?=\s)/i,(m,a)=>{q=+a||1;return ' '}).trim();if(vb!=='order')x=txt;if(!x)return bad({order:'Co objednat?',flaw:'Jaká závada?',task:'Jaký úkon přidat?'}[vb]);x=cap1(x);const k=uid(),z=Object.entries({brzdy:/brzd|kotouc|desti|trmen/,kola:/kol[ao]|pneu|gum/,elektro:/svetl|bater|zarov|elek|kontrolk/,chlad:/chlad|klima|vod/,vyfuk:/vyfuk|tlumic v|katal/,podvozek:/pruz|tlumi|cep|ramen|silent|geomet|lozis/,prevod:/spojk|prevod|poloos/,interier:/seda|pas|kabin/,kar:/dver|narazn|sklo|lak/}).find(([,r])=>r.test(nd(x)))?.[0]||'motor';
+  if(vb==='order')return{t:'Objednat díl',s:`${nm}, ${q>1?q+' ks ':''}${x}`,run:()=>go1({parts:{[k]:{n:x,q,c:0,s:'chybi',o:Date.now()}}},{parts:{[k]:{off:true}}},'Objednat: '+x)};
+  return{t:vb==='flaw'?'Závada ke schválení':'Přidat úkon',s:`${nm}, ${x} (${ZONA[z]})`,run:()=>go1({items:{[k]:{n:x,z,h:0,o:Date.now(),...(vb==='flaw'?{ok:'ask',m:0}:{})}}},{items:{[k]:{off:true}}},(vb==='flaw'?'Nalezena závada: ':'Přidán úkon: ')+x)}}
+ return{t:'Otevřít zakázku',s:nm+', '+o.car,run:()=>{location.hash='z-'+id;return null},open:1};
+}
+const read=v=>{const c={};return v.split(/,(?!\d)|;/).map(s=>understand(s,c)).filter(Boolean)};
+function hint(){
+ const h=$('#hint'),v=$('#say').value;if(!ready||document.activeElement!==$('#say')&&!v){h.hidden=true;return}
+ if(!v.trim()){const l=live(),a=l.find(here),b=l.filter(canTake).sort(byDue)[0],w=o=>[...(o.car||'').split(' ').slice(1),(o.car||'').split(' ')[0]].find(x=>x.length>2&&whichCar(wd(x)).length===1)||o.spz,eg=[a&&`${w(a)} hotovo`,b&&`převzít ${w(b)}`,a&&`${w(a)} objednat 2 ks žárovka H7`,'nová zakázka 1J2 3456 Fabia přezutí zítra 14:00'].filter(Boolean);h.innerHTML=`<p>Zkuste třeba:</p><div class="eg">${eg.map(x=>`<button type="button" data-a="eg">${e(x.toLowerCase().replace(/1j2/,'1J2').replace('h7','H7'))}</button>`).join('')}</div>`;h.hidden=false;return}
+ h.innerHTML=read(v).map(x=>x.no?`<div class="h no">${I.x}<span>${e(x.t)}</span></div>`:`<div class="h">${I.ok}<strong>${e(x.t)}</strong><span>${e(x.s)}</span></div>`).join('')||'<p>Pište dál.</p>';h.hidden=false;
+}
+$('#say').addEventListener('input',hint);$('#say').addEventListener('focus',hint);$('#say').addEventListener('keydown',ev=>{if(ev.key==='Escape'){$('#say').value='';$('#say').blur()}});
+addEventListener('pointerdown',ev=>{if(!ev.target.closest('#cmd'))$('#hint').hidden=true});
+$('#cmd').addEventListener('focusout',()=>setTimeout(()=>{if(!$('#cmd').contains(document.activeElement))$('#hint').hidden=true},150));
+$('#cmd').addEventListener('submit',ev=>{ev.preventDefault();ev.stopPropagation();if(!ready)return;const s=$('#say'),segs=s.value.split(/,(?!\d)|;/),c={},und=[],left=[],done=[];
+ if(!s.value.trim())return s.focus();
+ for(const g of segs){const x=understand(g,c);if(!x)continue;if(x.no){left.push(g.trim());continue}const u=x.run();if(u)und.push(u);done.push(`${x.t}: ${x.s}`);if(x.open)break}
+ s.value=left.join(', ');draw();if(left.length){s.focus();hint()}else{s.blur();$('#hint').hidden=true}
+ if(done.length)toast(done.length>1?`Provedeno: ${pl(done.length,'věc','věci','věcí')}`:done[0],und.length?()=>{und.reverse().forEach(f=>f());draw()}:null);
+});
+
+/* ---------- Start ---------- */
+function demoData(){const n=Math.round((day(today())-day('2026-12-30'))/864e5);return JSON.parse(DEMO.textContent,(k,v)=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)?plus(v,n):['created','t','done'].includes(k)&&typeof v==='number'?v+n*864e5:v)}
+function local(){try{const d=JSON.parse(mem.get(KEY)||'null')||(DEMO?demoData():{});raw=d.raw||{};sraw=d.s||null}catch{}for(const[k,o,n]of[['l1','Zvedák 1','Nová dílna'],['l2','Zvedák 2','Stará dílna']])if(sraw?.lifts?.[k]?.n===o)sraw=merge(sraw,{lifts:{[k]:{n}}});ready=true;go()}
+(async()=>{
+ const use=window.claude?.use;if(DEMO||!use)return local();
+ use('assets').then(x=>{as=x;soft()},()=>{});
+ use('downloads').then(x=>{dl=x;const b=$('#csv');if(b&&x)b.hidden=false},()=>{});
+ const slow=setTimeout(()=>{if(!ready)$('#main .mut').textContent='Zakázky se zatím nedaří načíst. Zkontrolujte připojení, stránka to zkouší dál.'},1e4);
+ try{db=await use('db')}catch{db=null}
+ if(!db){clearTimeout(slow);return local()}
+ const err=()=>{clearTimeout(slow);if(!ready)$('#main').innerHTML=page('Zakázky se nepodařilo načíst','<p>Nejspíš chybí přístup. Požádejte majitele úkolovníku o pozvánku s právem úprav.</p>');else toast('Spojení se zakázkami se přerušilo. Obnovte stránku.')};
+ db.doc('settings/main').onSnapshot(s=>{if(s.exists)sraw=s.data();soft()},()=>{});
+ db.collection('orders').onSnapshot(s=>{if(!ready&&s.metadata.fromCache&&s.empty)return;raw=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));if(!ready){clearTimeout(slow);ready=true;go()}else soft()},err);
+})();
+}
+</script>
+</body></html>
