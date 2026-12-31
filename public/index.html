@@ -112,7 +112,9 @@ html:not([data-tema=svetla]) .nav a[aria-current]{background:var(--up);color:#ff
 .mc{display:block;width:100%;height:auto}span.mc,.add0{aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:var(--up)}.add0{display:grid;place-content:center;justify-items:center;gap:3px;padding:4px;border:1.5px dashed var(--ctl);border-radius:10px;background:none;color:var(--mut);font-size:14px;font-weight:600;line-height:1.2}button.add0:hover{color:var(--ink);border-color:var(--ink)}.add0 svg{width:26px;height:26px}.mc img{display:block;width:100%;height:100%;object-fit:cover}
 .bay .b{width:100%}.bay .bt{margin-top:10px}
 .bay.free{border-color:#3d6450;background:#212d28}.bay.free h2 span{font-size:20px;font-weight:700;color:var(--ok)}
-.tiles{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 3px 8px;margin:0 -3px}
+.tw{position:relative}.tn{position:absolute;right:-10px;top:50%;display:none;place-items:center;width:44px;height:44px;margin-top:-26px;border:1px solid var(--ctl);border-radius:50%;background:var(--card);color:var(--ink);box-shadow:0 3px 12px #0005}.tn:hover{background:var(--up)}.tn svg{width:20px}@media(hover:hover) and (pointer:fine){.tn:not([hidden]){display:grid}}
+.tiles::-webkit-scrollbar{display:none}
+.tiles{scrollbar-width:none;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 3px 8px;margin:0 -3px}
 .tile{position:relative;flex:0 0 122px;scroll-snap-align:start;display:grid;justify-items:center;align-content:start;gap:6px;padding:12px 8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--up);font-size:14px;line-height:1.25;text-align:center;transition:transform .12s,border-color .2s}
 .tile:hover{border-color:var(--ctl)}.tile:active{transform:scale(.94)}
 .tile svg.i{width:58px;height:58px}.tile span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -125,7 +127,7 @@ html:not([data-tema=svetla]) .nav a[aria-current]{background:var(--up);color:#ff
 .wq a{font-weight:700;text-decoration:none;line-height:1.2}.wq a:hover{text-decoration:underline}.wq small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
 .hand>li{padding:10px 0;border-top:1px solid var(--line)}.hand>li:first-child{border:0}
 .seg{display:flex;gap:6px;margin-top:10px}.seg .b{flex:1;padding-inline:6px;font-size:15px}
-@media(min-width:701px) and (max-width:1100px){.bay .hd{grid-template-columns:minmax(0,1fr)}.bay .mc{max-width:170px;order:-1}.bay h2{flex-wrap:wrap;gap:0 10px}}
+@media(min-width:701px) and (max-width:1180px){.bay .hd{grid-template-columns:minmax(0,1fr) 72px;align-items:start}.bay .add0{aspect-ratio:1;font-size:0;gap:0}.bay span.mc{aspect-ratio:1}.bay h2{flex-wrap:wrap;gap:0 10px}}
 @media(max-width:700px){.tri{grid-template-columns:minmax(0,1fr)}.wq>li{grid-template-columns:78px minmax(0,1fr) auto}}
 </style>
 <style>
@@ -455,7 +457,7 @@ function bay(z){
  if(!o){const w=live().some(x=>!here(x)&&x.st!=='hotovo');return `<section class="lift bay free" data-drop="pl:${today()}:${e(z.id)}"><h2>${e(z.n)} <span>Volno</span></h2>${w?`<button class="b pri" data-a="take" data-l="${e(z.id)}">Převzít zakázku</button>`:'<a class="b" href="#nova">Založit zakázku</a>'}</section>`}
  const u=uk(o),nd1=i=>i.done&&hitI!==o.id+i.id,nx=[...u.filter(i=>!nd1(i)),...u.filter(nd1)];
  return `<section class="lift bay" data-drop="pl:${today()}:${e(z.id)}"><h2>${e(z.n)} <span>${dueTxt(o)}</span></h2><div class="hd"><div>${plate(o.spz)}<a href="#z-${o.id}">${e(o.car)}</a></div>${miniCar(o)}</div>
- ${u.length?`<div class="tiles" data-sc="${o.id}">${nx.map(i=>`<button class="tile${hitI===o.id+i.id?' just':''}" role="checkbox" aria-checked="${!!i.done}" data-a="check" data-id="${o.id}" data-i="${i.id}">${icoOf(i)}<span>${e(i.n)}</span><i>${I.ok}</i></button>`).join('')}</div>`:`<p class="mut">Zatím bez úkonů. <a href="#z-${o.id}">Přidat úkony</a></p>`}
+ ${u.length?`<div class="tw"><div class="tiles" data-sc="${o.id}">${nx.map(i=>`<button class="tile${hitI===o.id+i.id?' just':''}" role="checkbox" aria-checked="${!!i.done}" data-a="check" data-id="${o.id}" data-i="${i.id}">${icoOf(i)}<span>${e(i.n)}</span><i>${I.ok}</i></button>`).join('')}</div><button class="tn" data-a="tnext" tabindex="-1" aria-label="Další úkony" hidden>${I.next}</button></div>`:`<p class="mut">Zatím bez úkonů. <a href="#z-${o.id}">Přidat úkony</a></p>`}
  <div class="bt"><button class="b pri" data-a="move" data-id="${o.id}" data-k="hotovo">Hotovo</button></div></section>`;
 }
 function daySum(){const l=live(),t=l.filter(o=>o.due===today()&&o.st!=='hotovo').length,p=l.filter(isLate).length;return `${pl(l.length,'auto','auta','aut')} v dílně${t?`, dnes dokončit ${t}`:''}${p?`, <span class="late">po termínu ${p}</span>`:''}`}
@@ -593,6 +595,8 @@ function vehs(){
 /* ---------- Vykreslení ---------- */
 let dl=null,down=false,drag=null,st0;
 const editing=()=>{const a=document.activeElement;return a&&$('#main').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='checkbox'};
+/* Šipka u dlaždic jen tam, kde se úkony nevejdou. */
+function more1(){for(const b of $$('.tn')){const t=b.previousElementSibling;b.hidden=t.scrollWidth<=t.clientWidth+6}}
 function soft(){clearTimeout(st0);st0=setTimeout(()=>{if(down||drag)return soft();if(!editing()&&V!=='nova')draw()},220)}
 function draw(top){
  if(!ready)return;
@@ -606,18 +610,19 @@ function draw(top){
  else if(!db)nt.push('<span class="grow">Zakázky se teď ukládají jen v tomto prohlížeči, ostatní je neuvidí.</span>');
  if(!DEMO&&demo&&V==='dilna')nt.push(`<span class="grow">V dílně jsou ukázkové zakázky, ať je vidět, jak to funguje.</span><button class="b" data-a="demo">${armed==='demo'?'Opravdu smazat ukázku?':'Smazat ukázku'}</button>`);
  N.innerHTML=nt.join('');$('#note').hidden=!nt.length;
- const sc=Object.fromEntries($$('[data-sc]').map(x=>[x.dataset.sc,x.scrollLeft]));$('#main').innerHTML=(views[V]||views.dilna)();fillPh();$$('[data-sc]').forEach(x=>{if(sc[x.dataset.sc])x.scrollLeft=sc[x.dataset.sc]});
+ const sc=Object.fromEntries($$('[data-sc]').map(x=>[x.dataset.sc,x.scrollLeft]));$('#main').innerHTML=(views[V]||views.dilna)();fillPh();$$('[data-sc]').forEach(x=>{if(sc[x.dataset.sc])x.scrollLeft=sc[x.dataset.sc]});more1();
  if(!top){for(const i in keep){const x=i&&document.getElementById(i);if(x&&x.form)x.value=keep[i]}if($('#cols'))$('#cols').scrollLeft=sl;if($('.steps')&&ss!=null)$('.steps').scrollLeft=ss;if(k)$(k)?.focus({preventScroll:true})}
  else{scrollTo(0,0);const c=$('.steps [aria-current]');if(c)c.parentNode.scrollLeft=c.offsetLeft-c.parentNode.offsetLeft-60}
 }
 function go(){if($('#take').open)$('#take').close();if($('#view').open)$('#view').close();const h=location.hash.slice(1);if(h.startsWith('z-')){V='z';ID=h.slice(2)}else V=views[h]&&h!=='z'?h:'dilna';if(V!=='zakazky'&&V!=='vozidla')q='';zone='';msg='';armed='';draw(true)}
 const temaB=()=>{const t=document.documentElement.dataset.tema==='svetla'?'Přepnout na tmavý vzhled':'Přepnout na světlý vzhled',b=$('#tema');b.title=t;b.setAttribute('aria-label',t)};temaB();
-addEventListener('hashchange',go);
+addEventListener('hashchange',go);addEventListener('resize',()=>more1());
 const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch{toast('Kopírování prohlížeč nepovolil. Označte text a zkopírujte ho ručně.')}};
 function useTpl(names,base=0){const items={},pt={};let n=base;for(const k of names){for(const[x,z,h]of SABL[k].u)if(!Object.values(items).some(i=>i.n===x))items[uid()+n]={n:x,z,h,o:n++};for(const[x,qn]of SABL[k].d)if(!Object.values(pt).some(i=>i.n===x))pt[uid()+n]={n:x,q:qn,s:'chybi',o:n++}}return{items,parts:pt}}
 
 /* ---------- Akce ---------- */
 const act={
+tnext(d,b){const t=b.previousElementSibling,end=t.scrollLeft+t.clientWidth>=t.scrollWidth-6;t.scrollTo({left:end?0:t.scrollLeft+t.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},
 vinget(d){getVin(d.k)},
 pcar(d){pTo=d.id;pKind='prijem';const f=$('#file');f.value='';f.click()},
 tema(){const l=document.documentElement,sv=l.dataset.tema!=='svetla';if(sv)l.dataset.tema='svetla';else delete l.dataset.tema;mem.set('tema',sv?'svetla':'tmava');temaB()},
