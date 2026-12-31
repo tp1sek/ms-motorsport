@@ -73,10 +73,10 @@ body{padding-left:88px}
  .nav{inset:auto 0 0;width:auto;flex-direction:row;gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid var(--line);background:#1d1f23f7}.nav a{flex:1;padding:6px 2px;font-size:13px}
  main{padding-bottom:20px}body{padding-bottom:84px}}
 @media(max-width:800px){.top .wrap{grid-template-columns:minmax(0,1fr) auto;gap:12px 14px}#cmd{grid-column:1/-1;order:3}.top .r .b span{display:none}.top .r .b{padding:8px 11px}h1{font-size:26px}}
-html:not([data-tema=svetla]) .nav a[aria-current]{background:var(--up);color:#fff}html:not([data-tema=svetla]) .nav a[aria-current] svg{color:var(--hot)}html:not([data-tema=svetla]) :is(.nav,.bell) b{background:var(--red);color:#fff}
+html:not([data-tema=svetla]) .nav a[aria-current]{background:var(--up);color:#fff}html:not([data-tema=svetla]) .nav a[aria-current] svg{color:#fff}html:not([data-tema=svetla]) .nav b{background:var(--btn);color:var(--btnt)}html:not([data-tema=svetla]) .bell b{background:var(--red);color:#fff}
 [data-tema=svetla] .logo img{filter:brightness(0)}
-[data-tema=svetla] .nav{background:#fffffff2}[data-tema=svetla] .nav a{color:#3c3233}[data-tema=svetla] .nav a:hover{background:#0000000f;color:#000}[data-tema=svetla] .nav a[aria-current]{color:#fff;background:var(--red)}
-[data-tema=svetla] :is(.nav a:not([aria-current]),.bell) b{background:var(--red);color:#fff}[data-tema=svetla] :is(.bell,.ico)[aria-current]{background:#191415;color:#fff}
+[data-tema=svetla] .nav{background:#fffffff2}[data-tema=svetla] .nav a{color:#3c3233}[data-tema=svetla] .nav a:hover{background:#0000000f;color:#000}[data-tema=svetla] .nav a[aria-current]{color:#fff;background:var(--btn)}
+[data-tema=svetla] .nav a:not([aria-current]) b{background:var(--btn);color:#fff}[data-tema=svetla] .bell b{background:var(--red);color:#fff}[data-tema=svetla] :is(.bell,.ico)[aria-current]{background:#191415;color:#fff}
 [data-tema=svetla] #cmd{background:#fff;border-color:#a89c9b}[data-tema=svetla] #cmd input{background:none}[data-tema=svetla] #cmd:focus-within{border-color:var(--red);box-shadow:0 4px 20px #c4121f33}
 [data-tema=svetla] #hint{background:#fff;border-color:#cfc6c4;box-shadow:0 16px 36px #0003}[data-tema=svetla] #hint .h{background:#f4f1ef}[data-tema=svetla] #hint button{border-color:#a89c9b}[data-tema=svetla] #hint button:hover{background:#ece6e4}
 @media(max-width:420px){.top .r{gap:5px}.top .r .b{padding:8px 9px}}
@@ -115,8 +115,8 @@ html:not([data-tema=svetla]) .nav a[aria-current]{background:var(--up);color:#ff
 .tile:hover{border-color:var(--ctl)}.tile:active{transform:scale(.94)}
 .tile .i{width:66px;height:66px;object-fit:contain}.tile span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .tile>i{position:absolute;top:7px;right:7px;display:grid;place-items:center;width:24px;height:24px;border:2px solid #7d838d;border-radius:50%;color:transparent}.tile>i svg{width:15px;stroke-width:4}
-.tile[aria-checked=true]{border-color:var(--red);background:#33292d}.tile[aria-checked=true]>i{border-color:var(--red);background:var(--red);color:#fff}
-.just{animation:pop .5s cubic-bezier(.16,1,.3,1)}@keyframes pop{0%{transform:scale(.9);box-shadow:0 0 0 0 #ff4a4fcc}100%{transform:none;box-shadow:0 0 0 18px #ff4a4f00}}
+.tile[aria-checked=true]{background:none}.tile[aria-checked=true]>i{border-color:var(--ok);background:var(--ok);color:var(--card)}
+.just{animation:pop .5s cubic-bezier(.16,1,.3,1)}@keyframes pop{0%{transform:scale(.9);box-shadow:0 0 0 0 #5fbf8acc}100%{transform:none;box-shadow:0 0 0 18px #5fbf8a00}}
 .tri{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px;align-items:start}
 .tri .panel>h2{display:flex;justify-content:space-between;margin-bottom:8px}.tri h2 span{color:var(--mut);font-weight:500}
 .wq>li{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:grab}.wq>li:first-child{border:0}
@@ -141,7 +141,7 @@ html:not([data-tema=svetla]) .nav a[aria-current]{background:var(--up);color:#ff
 .card .w{font-size:15px;line-height:1.35;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
 .card .hd{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.pg{height:6px;border-radius:3px;background:#383d44;overflow:hidden}.pg i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#a8434a,#d07a7a)}
+.pg{height:6px;border-radius:3px;background:#383d44;overflow:hidden}.pg i{display:block;height:100%;border-radius:3px;background:var(--ok)}
 .go{position:relative;z-index:1;display:grid;place-items:center;width:44px;height:44px;margin:-6px -6px -6px 0;border:0;border-radius:10px;background:none}.go:hover{background:var(--up)}.go svg{width:22px}
 .tag{display:inline-block;padding:1px 8px;border-radius:7px;border:1px solid var(--ctl);font-size:14px;font-weight:600;line-height:1.45}
 .tag.hot{border-color:var(--red);background:var(--red);color:#fff}
@@ -165,7 +165,7 @@ html:not([data-tema=svetla]) .nav a[aria-current]{background:var(--up);color:#ff
 .cap{margin-top:4px;text-align:center;font-size:15px;color:var(--mut);min-height:1.5em}
 .steps{display:flex;gap:4px;padding:5px;margin:4px 0 14px;overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:#1b1d21}
 .steps button{flex:1 0 auto;min-height:44px;padding:6px 13px;border:0;border-radius:11px;background:none;font-weight:600;font-size:15px;white-space:nowrap;color:#b9bdc4}
-.steps button:hover{background:var(--up)}.steps [aria-current]{background:var(--red);color:#fff}
+.steps button:hover{background:var(--up)}.steps [aria-current]{background:var(--btn);color:var(--btnt)}
 .obody{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}
 .obody section,.say{padding:16px 18px;margin-bottom:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.obody h2{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}.obody h2 span{color:var(--mut);font-weight:500;font-size:16px}
 .li>li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-top:1px solid var(--line)}.li>li:first-child{border:0}
@@ -174,7 +174,7 @@ html:not([data-tema=svetla]) .nav a[aria-current]{background:var(--up);color:#ff
 .ck>i{display:grid;place-items:center;width:32px;height:32px;border:2px solid #7d838d;border-radius:50%;color:transparent}
 .ck>i svg{width:20px;stroke-width:3.6}.ck>.i{width:44px;height:44px;object-fit:contain}
 .ck strong{display:block;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.ck small{font-size:15px;color:var(--mut)}
-.ck[aria-checked=true]>i{background:var(--red);border-color:var(--red);color:#fff}.ck[aria-checked=true] strong{color:var(--mut);font-weight:400;text-decoration:line-through}
+.ck[aria-checked=true]>i{background:var(--ok);border-color:var(--ok);color:var(--card)}.ck[aria-checked=true] strong{color:var(--mut);font-weight:400;text-decoration:line-through}
 .x{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--mut)}.x:hover{color:var(--late);background:var(--tint)}.x svg{width:18px}
 .add{display:grid;grid-template-columns:minmax(0,1fr) 150px 74px auto;gap:8px;margin-top:12px}
 .add.p{grid-template-columns:minmax(0,1fr) 62px 92px auto}
@@ -194,7 +194,7 @@ details summary{min-height:44px;display:flex;align-items:center;font-size:20px;f
 @media(max-width:560px){.add,.add.d{grid-template-columns:minmax(0,1fr) 74px}.add>:first-child{grid-column:1/-1}.add.d>button,.add>button{grid-column:1/-1}.add.p{grid-template-columns:1fr 1fr}.add.d{grid-template-columns:1fr 74px 92px}.f{gap:10px}.ohead dd{font-size:19px}.obody section{padding:14px}}
 .narrow{max-width:900px}
 .days{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
-.day{padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.day.now{border-color:var(--red);background:var(--card)}
+.day{padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.day.now{border-color:var(--ink);background:var(--card)}
 .day>h2{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 8px;padding-bottom:4px;font-size:17px}.day>h2 span{font-weight:500}
 .day>p{font-size:15px;color:var(--mut)}.day .pg{margin:4px 0 8px}.pg.over i{background:var(--late)}
 .slot{min-height:86px;margin-top:8px;padding:8px;border-radius:10px;background:#1b1d21}
@@ -205,10 +205,10 @@ details summary{min-height:44px;display:flex;align-items:center;font-size:20px;f
 .veh>.mc{width:130px}.veh .plate{justify-self:start}.veh ul{grid-column:3/-1;display:grid;gap:3px;font-size:15px}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:20px}.set section{padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
 .set .ln{display:flex;gap:6px;margin-top:8px}
-[data-tema=svetla] .tile[aria-checked=true]{background:linear-gradient(#fbdcda,#fdeeed)}[data-tema=svetla] .bay.free{background:#e3f4ea;border-color:#5aa67c}
-[data-tema=svetla] .pg{background:#ddd5d3}[data-tema=svetla] .steps{background:#e2dddb}[data-tema=svetla] .steps button{color:#3c3233}[data-tema=svetla] .steps button:hover{background:#f4f1ef}[data-tema=svetla] .steps [aria-current]{background:var(--red);color:#fff}
-[data-tema=svetla] .slot{background:#eceae8}[data-tema=svetla] .day.now{background:linear-gradient(#fde7e6,#fff 130px)}
-[data-tema=svetla] .car{padding:10px;border-radius:16px;background:#1b1516}[data-tema=svetla] .plate{box-shadow:0 0 0 1.5px #171717}[data-tema=svetla] #toast button{color:#ff9f9a}[data-tema=svetla] .pg i{background:linear-gradient(90deg,#c41521,#ff6a55)}
+[data-tema=svetla] .bay.free{background:#e3f4ea;border-color:#5aa67c}
+[data-tema=svetla] .pg{background:#ddd5d3}[data-tema=svetla] .steps{background:#e2dddb}[data-tema=svetla] .steps button{color:#3c3233}[data-tema=svetla] .steps button:hover{background:#f4f1ef}[data-tema=svetla] .steps [aria-current]{background:var(--btn);color:var(--btnt)}
+[data-tema=svetla] .slot{background:#eceae8}
+[data-tema=svetla] .car{padding:10px;border-radius:16px;background:#1b1516}[data-tema=svetla] .plate{box-shadow:0 0 0 1.5px #171717}[data-tema=svetla] #toast button{color:#ff9f9a}
 #toast{position:fixed;left:50%;bottom:24px;z-index:40;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100% - 32px);padding:10px 18px;border-radius:14px;background:var(--btn);color:var(--btnt);box-shadow:0 12px 34px #000a}
 #toast button{min-height:44px;border:0;background:none;color:#9c2f36;font-weight:700;text-decoration:underline}
 @media(max-width:860px){.days{grid-template-columns:minmax(0,1fr)}.veh{grid-template-columns:90px minmax(0,1fr)}.veh>.mc{width:90px;grid-row:1/5;align-self:start}.veh>:not(.mc){grid-column:2}}
@@ -435,15 +435,17 @@ const miniCar=o=>{const f=carPhoto(o);return f?`<span class="mc"><img data-po="$
 /* Ikona úkonu: podle názvu, jinak podle části auta. */
 const IKO=[[/^zkusebni jizd/,'volant'],[/momentov|dotahn|protahn|utahn|srouby/,'klic'],[/vzduch|kabinov|pylov/,'vzduch'],[/svick|zapalov/,'svicka'],[/rozvod|remen/,'rozvody'],[/diagnost|servisni interval|nacist|kontrolk/,'diag'],[/svetla|svetel|svetlo\b|zarov|reflektor|blikac/,'svetlo'],[/chladiv|klimat/,'klima'],[/brzdov\w* kapalin|provozni kapalin|ostrikovac/,'kapalina'],[/olejov\w* filtr|filtr\w* oleje/,'filtr'],[/bater|akumul|alternator/,'baterie'],[/vyfuk|katalyz|emis/,'vyfuk'],[/tlumic|pruzin/,'tlumic'],[/brzd|kotouc|destic|trmen/,'brzdy']];
 const IKZ={motor:'motor',prevod:'prevod',brzdy:'brzdy',podvozek:'tlumic',kola:'kola',vyfuk:'vyfuk',elektro:'baterie',chlad:'chladic',interier:'sedacka',kar:'kar'};
+/* Červená jen pro hlavní akci a pro to, co hoří. Hotovo zčervená, až jsou odškrtané všechny úkony. */
+const rdy=o=>uk(o).length&&uk(o).every(i=>i.done)?' pri':'';
 const icoOf=i=>{const n=nd(i.n),k=IKO.find(([x])=>x.test(n))?.[1]||(/olej/.test(n)&&i.z!=='prevod'?'olej':IKZ[i.z]||'motor');return `<img class="i" src="ikony/${k}.webp" width="64" height="64" alt="">`};
 let hitZ='',hitI='';
 function bay(z){
  const o=busy(z.id);
- if(!o){const w=live().some(x=>!here(x)&&x.st!=='hotovo');return `<section class="lift bay free" data-drop="pl:${today()}:${e(z.id)}"><h2>${e(z.n)} <span>Volno</span></h2>${w?`<button class="b pri" data-a="take" data-l="${e(z.id)}">Převzít zakázku</button>`:'<a class="b" href="#nova">Založit zakázku</a>'}</section>`}
+ if(!o){const w=live().some(x=>!here(x)&&x.st!=='hotovo');return `<section class="lift bay free" data-drop="pl:${today()}:${e(z.id)}"><h2>${e(z.n)} <span>Volno</span></h2>${w?`<button class="b" data-a="take" data-l="${e(z.id)}">Převzít zakázku</button>`:'<a class="b" href="#nova">Založit zakázku</a>'}</section>`}
  const u=uk(o),nd1=i=>i.done&&hitI!==o.id+i.id,nx=[...u.filter(i=>!nd1(i)),...u.filter(nd1)];
  return `<section class="lift bay" data-drop="pl:${today()}:${e(z.id)}"><h2>${e(z.n)} <span>${dueTxt(o)}</span></h2><div class="hd"><div>${plate(o.spz)}<a href="#z-${o.id}">${e(o.car)}</a></div>${miniCar(o)}</div>
  ${u.length?`<div class="tw"><div class="tiles" data-sc="${o.id}">${nx.map(i=>`<button class="tile${hitI===o.id+i.id?' just':''}" role="checkbox" aria-checked="${!!i.done}" data-a="check" data-id="${o.id}" data-i="${i.id}">${icoOf(i)}<span>${e(i.n)}</span><i>${I.ok}</i></button>`).join('')}</div><button class="tn" data-a="tnext" tabindex="-1" aria-label="Další úkony" hidden>${I.next}</button></div>`:`<p class="mut">Zatím bez úkonů. <a href="#z-${o.id}">Přidat úkony</a></p>`}
- <div class="bt"><button class="b pri" data-a="move" data-id="${o.id}" data-k="hotovo">Hotovo</button></div></section>`;
+ <div class="bt"><button class="b${rdy(o)}" data-a="move" data-id="${o.id}" data-k="hotovo">Hotovo</button></div></section>`;
 }
 function daySum(){const l=live(),t=l.filter(o=>o.due===today()&&o.st!=='hotovo').length,p=l.filter(isLate).length;return `${pl(l.length,'auto','auta','aut')} v dílně${t?`, dnes dokončit ${t}`:''}${p?`, <span class="late">po termínu ${p}</span>`:''}`}
 
@@ -458,7 +460,7 @@ function card(o){
  <a class="t" draggable="false" href="#z-${o.id}">${e(o.car||'Vozidlo')}</a><p class="w">${e(o.want||u.map(i=>i.n).join(', '))}</p>
  ${as||mis||stkSoon(o.stk)?`<div class="row">${stkSoon(o.stk)?`<span class="tag late">STK do ${full(stkD(o.stk))}</span>`:''}${as?`<span class="tag">${pl(as,'závada','závady','závad')} ke schválení</span>`:''}${mis?`<span class="tag">Objednat ${pl(mis,'díl','díly','dílů')}</span>`:''}</div>`:''}
  ${u.length?`<div class="pg" role="img" aria-label="Hotovo ${d} z ${u.length}"><i style="width:${100*d/u.length}%"></i></div>`:''}
- <div class="ft"><span>${dueTxt(o)}${onLift(o)?`<br><strong>${e(liftN(o.lift))}${occDay(o)>today()?' '+dayName(o.plan):''}</strong>`:''}</span>${n?`<button class="go" data-a="move" data-id="${o.id}" data-k="${n[0]}" aria-label="Posunout: ${n[1]}" title="Posunout: ${n[1]}">${I.next}</button>`:''}</div>${doneB(o,'tk pri')||takeB(o,'tk')}</article>`;
+ <div class="ft"><span>${dueTxt(o)}${onLift(o)?`<br><strong>${e(liftN(o.lift))}${occDay(o)>today()?' '+dayName(o.plan):''}</strong>`:''}</span>${n?`<button class="go" data-a="move" data-id="${o.id}" data-k="${n[0]}" aria-label="Posunout: ${n[1]}" title="Posunout: ${n[1]}">${I.next}</button>`:''}</div>${doneB(o,'tk')||takeB(o,'tk')}</article>`;
 }
 const cols=()=>{const l=live().filter(o=>hit(o,q)&&(!fm||(fm==='-'?!onLift(o):onLift(o)&&o.lift===fm))).sort(byDue);return STAV.slice(0,6).map(([k,n])=>{const c=l.filter(o=>o.st===k);return `<section class="col${c.length?'':' none'}" data-drop="st:${k}"><h2>${n} <span>${c.length}</span></h2>${c.map(card).join('')||(k==='prijem'?'<p>Nikdo nečeká.</p>':'')}</section>`}).join('')};
 const views={
@@ -466,7 +468,7 @@ dilna(){
  const L=LZ(),l=live().sort(byDue),w=l.filter(o=>!here(o)&&o.st!=='hotovo'),h=l.filter(o=>o.st==='hotovo'),B=L.map(bay);
  return `<div class="wrap"><h1 style="position:absolute;clip-path:inset(50%)">Dílna</h1><div class="scene">${B.join('')}</div>
  ${l.length?`<div class="tri"><section class="panel"><h2>Čeká <span>${w.length}</span></h2>${w.length?`<ul class="wq">${w.map(o=>`<li draggable="true" data-drag="${o.id}">${miniCar(o)}<a draggable="false" href="#z-${o.id}">${e(o.car)}<small>${e(o.spz)}, ${stavName(o.st).toLowerCase()}<br>${dueTxt(o)}${onLift(o)?', '+e(liftN(o.lift))+' '+dayName(o.plan):''}</small></a><button class="b" data-a="take" data-id="${o.id}">Převzít</button></li>`).join('')}</ul>`:'<p class="mut">Nikdo nečeká.</p>'}</section>
- <section class="panel"><h2>K předání <span>${h.length}</span></h2>${h.length?`<ul class="hand">${h.map(o=>{const tel=String(o.phone||'').replace(/[^\d+]/g,'');return `<li><div class="row">${plate(o.spz)}<a class="grow" style="font-weight:700;text-decoration:none" href="#z-${o.id}">${e(o.car)}<small class="mut" style="display:block;font-weight:400">${e(o.name||'Zákazník neuveden')}</small></a></div><div class="seg">${tel?`<a class="b" href="tel:${e(tel)}" aria-label="Zavolat ${e(o.phone)}">Zavolat</a>`:''}<button class="b pri" data-a="move" data-id="${o.id}" data-k="predano">Předáno</button></div></li>`}).join('')}</ul>`:'<p class="mut">Hotové auto se tu objeví po klepnutí na Hotovo.</p>'}</section></div>`:'<div class="empty"><h2>Dílna je připravená</h2><p>Založte první zakázku. Stačí SPZ a auto, ostatní doplníte později.</p><a class="b pri" href="#nova">Založit zakázku</a></div>'}</div>`;
+ <section class="panel"><h2>K předání <span>${h.length}</span></h2>${h.length?`<ul class="hand">${h.map(o=>{const tel=String(o.phone||'').replace(/[^\d+]/g,'');return `<li><div class="row">${plate(o.spz)}<a class="grow" style="font-weight:700;text-decoration:none" href="#z-${o.id}">${e(o.car)}<small class="mut" style="display:block;font-weight:400">${e(o.name||'Zákazník neuveden')}</small></a></div><div class="seg">${tel?`<a class="b" href="tel:${e(tel)}" aria-label="Zavolat ${e(o.phone)}">Zavolat</a>`:''}<button class="b" data-a="move" data-id="${o.id}" data-k="predano">Předáno</button></div></li>`}).join('')}</ul>`:'<p class="mut">Hotové auto se tu objeví po klepnutí na Hotovo.</p>'}</section></div>`:'<div class="empty"><h2>Dílna je připravená</h2><p>Založte první zakázku. Stačí SPZ a auto, ostatní doplníte později.</p><a class="b pri" href="#nova">Založit zakázku</a></div>'}</div>`;
 },
 zakazky(){
  const l=live();if(!l.length)return first();
@@ -514,7 +516,7 @@ ${API?'':more}
  <div class="row" style="margin-top:26px"><button class="b pri">Založit zakázku</button><a class="b txt" href="#dilna">Zrušit</a></div></form>`);
 },
 upozorneni(){
- const l=stkList();return page('Upozornění na STK',`<p class="mut">Auta, kterým platnost STK končí do měsíce nebo už skončila</p><div class="narrow" style="margin-top:20px">${l.length?`<ul class="li">${l.map(({a,o})=>{const n=a[0],w=a.find(x=>x.st!=='predano'),tel=String(n.phone||'').replace(/[^\d+]/g,'');return `<li><div class="ask" style="gap:10px;padding:16px 4px"><div class="row">${plate(o.spz)}<h3>${e(n.car)}</h3><span class="late">${stkIn(o.stk)}, ${full(stkD(o.stk))}</span></div><p>${e(n.name||'Zákazník neuveden')}${w?`, <a href="#z-${w.id}">auto je teď v dílně</a>`:''}</p><div class="row"><button class="b pri" data-a="stkmsg" data-id="${o.id}">Zkopírovat zprávu zákazníkovi</button>${tel?`<a class="b" href="tel:${e(tel)}">Zavolat ${e(n.phone)}</a>`:''}${w?'':`<button class="b" data-a="stknew" data-id="${o.id}">Založit zakázku na STK</button>`}<button class="b txt" data-a="stkok" data-id="${o.id}">Vyřízeno</button></div></div></li>`}).join('')}</ul>`:'<p>Teď nikomu STK nekončí. Datum doplníte při zakládání zakázky, auto se tu objeví měsíc předem.</p>'}</div>`);
+ const l=stkList();return page('Upozornění na STK',`<p class="mut">Auta, kterým platnost STK končí do měsíce nebo už skončila</p><div class="narrow" style="margin-top:20px">${l.length?`<ul class="li">${l.map(({a,o})=>{const n=a[0],w=a.find(x=>x.st!=='predano'),tel=String(n.phone||'').replace(/[^\d+]/g,'');return `<li><div class="ask" style="gap:10px;padding:16px 4px"><div class="row">${plate(o.spz)}<h3>${e(n.car)}</h3><span class="late">${stkIn(o.stk)}, ${full(stkD(o.stk))}</span></div><p>${e(n.name||'Zákazník neuveden')}${w?`, <a href="#z-${w.id}">auto je teď v dílně</a>`:''}</p><div class="row"><button class="b" data-a="stkmsg" data-id="${o.id}">Zkopírovat zprávu zákazníkovi</button>${tel?`<a class="b" href="tel:${e(tel)}">Zavolat ${e(n.phone)}</a>`:''}${w?'':`<button class="b" data-a="stknew" data-id="${o.id}">Založit zakázku na STK</button>`}<button class="b txt" data-a="stkok" data-id="${o.id}">Vyřízeno</button></div></div></li>`}).join('')}</ul>`:'<p>Teď nikomu STK nekončí. Datum doplníte při zakládání zakázky, auto se tu objeví měsíc předem.</p>'}</div>`);
 },
 nastaveni(){
  const s=S(),ln=(g,t,add)=>`<section><h2>${t}</h2>${rows(s[g]).map(m=>`<div class="ln"><input data-s="${g}:${e(m.id)}" id="s-${e(m.id)}" value="${e(m.n)}" aria-label="Název"><button class="x" data-a="rm" data-g="${g}" data-k="${e(m.id)}" aria-label="Odebrat ${e(m.n)}">${I.x}</button></div>`).join('')}<button class="b" style="margin-top:10px" data-a="addset" data-g="${g}">${add}</button></section>`;
@@ -527,11 +529,11 @@ z(){
  const u=uk(o),dn=u.filter(i=>i.done).length,p=price(o),D=zav(o),all=u.length&&dn===u.length,tel=String(o.phone||'').replace(/[^\d+]/g,'');
  return `<div class="ohead"><div class="wrap"><div><a class="back" href="#dilna">${I.back}Dílna</a><div>${plate(o.spz,1)}</div><h1>${e(o.car)}</h1><p class="mut">Zakázka ${e(o.num)}, ${e(o.name||'zákazník neuveden')}${tech(o)?`<br>${e(tech(o))}`:''}</p>
  <dl><div><dt>Slíbeno</dt><dd>${dueTxt(o)}</dd></div><div><dt>Hotovo</dt><dd>${dn} z ${u.length}</dd></div><div><dt>Zbývá</dt><dd>${dec(left(o))} h</dd></div>${onLift(o)?`<div><dt>Místo</dt><dd>${e(liftN(o.lift))}</dd></div>`:''}${o.stk?`<div><dt>STK do</dt><dd class="${stkSoon(o.stk)?'late':''}">${full(stkD(o.stk))}</dd></div>`:''}</dl>
- <div class="row">${takeB(o,'run')}${doneB(o,'run')}${onLift(o)?`<button class="b" data-a="free" data-id="${o.id}">Uvolnit místo</button>`:''}${tel?`<a class="b" href="tel:${e(tel)}">Zavolat ${e(o.phone)}</a>`:''}</div></div>
+ <div class="row">${takeB(o)}${doneB(o)}${onLift(o)?`<button class="b" data-a="free" data-id="${o.id}">Uvolnit místo</button>`:''}${tel?`<a class="b" href="tel:${e(tel)}">Zavolat ${e(o.phone)}</a>`:''}</div></div>
  <div>${car(o)}<p class="cap">${zone?`${ZONA[zone]}: ${u.filter(i=>i.z===zone).map(i=>e(i.n)+(i.done?' (hotovo)':'')).join(', ')||'nic naplánováno'}`:'Červená část čeká na práci, bílá je hotová. Klepnutím ji vyberete.'}</p></div></div></div>
  <div class="wrap"><div class="steps" role="group" aria-label="Stav zakázky">${STAV.map(([k,n])=>`<button data-a="move" data-id="${o.id}" data-k="${k}"${o.st===k?' aria-current="step"':''}>${n}</button>`).join('')}</div>
  <div class="obody"><div>
- ${all&&!['hotovo','predano'].includes(o.st)?`<div class="say row"><strong class="grow">Všechny úkony jsou hotové.</strong><button class="b pri" data-a="move" data-id="${o.id}" data-k="hotovo">Připravit k předání</button></div>`:''}
+ ${all&&!['hotovo','predano'].includes(o.st)?`<div class="say row"><strong class="grow">Všechny úkony jsou hotové.</strong><button class="b" data-a="move" data-id="${o.id}" data-k="hotovo">Připravit k předání</button></div>`:''}
  ${o.want?`<div class="say"><strong>Zákazník říká:</strong> ${e(o.want)}</div>`:''}
  <section><h2>Úkony <span>zbývá ${dec(left(o))} h</span></h2>${u.length?`<ul class="li">${u.map(i=>check(o,i)).join('')}</ul>`:'<p class="mut">Přidejte první úkon, nebo použijte šablonu.</p>'}
  <form class="add" id="fi"><input id="i-n" name="n" required placeholder="Nový úkon" aria-label="Nový úkon"><select id="i-z" name="z" aria-label="Část auta">${opts(ZONA,zone||'motor')}</select><input id="i-h" name="h" inputmode="decimal" placeholder="hod." aria-label="Hodiny"><button class="b">Přidat</button></form>
@@ -555,7 +557,7 @@ z(){
  </div></div></div>`;
 }};
 const here=o=>onLift(o)&&occDay(o)===today(),canTake=o=>!here(o)&&!['hotovo','predano'].includes(o.st);
-const doneB=(o,c)=>here(o)&&!['hotovo','predano'].includes(o.st)?`<button class="b ${c||''}" data-a="move" data-id="${o.id}" data-k="hotovo">Hotovo</button>`:'';
+const doneB=(o,c)=>here(o)&&!['hotovo','predano'].includes(o.st)?`<button class="b ${c||''}${rdy(o)}" data-a="move" data-id="${o.id}" data-k="hotovo">Hotovo</button>`:'';
 const takeB=(o,c)=>canTake(o)?`<button class="b ${c||''}" data-a="take" data-id="${o.id}">Převzít zakázku</button>`:'';
 function takeUI(o,l){ // známá zakázka: vybírá se zdviž, známá zdviž: vybírá se zakázka
  const t=$('#take'),w=live().filter(canTake).sort(byDue);
