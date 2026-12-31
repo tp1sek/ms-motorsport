@@ -362,10 +362,10 @@ const FN={vin:'VIN',car:'auto',kw:'výkon',fuel:'palivo',ccm:'objem',color:'barv
 function takeReg(t){if(t.value.trim())applyReg(t.dataset.reg,readReg(t.value),$('#'+t.dataset.reg+'-regmsg'),t)}
 function applyReg(p,x,m,t){
  const f=k=>$('#'+p+'-'+k),ks=Object.keys(x);
- if(!x.kw&&!x.fuel&&!x.vin){m.className='late';m.textContent='V textu není tabulka vozidla. Zkopírujte celou stránku až po vyhledání VIN.';return}
+ if(!x.kw&&!x.fuel&&!x.vin){m.className='w2 late';m.textContent='V textu není tabulka vozidla. Zkopírujte celou stránku až po vyhledání VIN.';return}
  const v=f('vin').value.toUpperCase().replace(/\s/g,'');
- if(v&&x.vin&&v!==x.vin){m.className='late';m.textContent=`Vložené údaje patří k jinému VIN (${x.vin}). Nic se nezměnilo.`;return}
- if(t)t.value='';m.className='';m.textContent='Doplněno: '+ks.filter(k=>k!=='car'||!f('car').value).map(k=>FN[k]).join(', ')+(x.stk&&x.stk<today()?'. Pozor, podle registru už STK neplatí.':'.');
+ if(v&&x.vin&&v!==x.vin){m.className='w2 late';m.textContent=`Vložené údaje patří k jinému VIN (${x.vin}). Nic se nezměnilo.`;return}
+ if(t)t.value='';m.className='w2';m.textContent='Doplněno: '+ks.filter(k=>k!=='car'||!f('car').value).map(k=>FN[k]).join(', ')+(x.stk&&x.stk<today()?'. Pozor, podle registru už STK neplatí.':'.');
  const patch={};for(const k of['kw','fuel','ccm','reg','color'])if(!x[k]){f(k).value='';patch[k]=''}for(const k of ks){if(k==='car'&&f('car').value)continue;f(k).value=x[k];patch[k]=x[k]}
  if(p==='n')mem.set('draft',JSON.stringify(draftNow()));else{const msg=m.textContent;write(ID,merge(patch,log('Údaje doplněny z registru vozidel')));document.activeElement?.blur?.();draw();toast(msg)}
 }
