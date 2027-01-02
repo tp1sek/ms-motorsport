@@ -110,7 +110,8 @@ html:not([data-tema=svetla]) .nav a[aria-current]{background:var(--up);color:#ff
 .bay .b{width:100%}.bay .bt{margin-top:10px}
 .bay.free{border-color:#3d6450;background:#212d28}.bay.free h2 span{font-size:20px;font-weight:700;color:var(--ok)}
 .op{position:relative}.op .o1:hover{text-decoration:none}.op .o1::after{content:"";position:absolute;inset:0;border-radius:inherit}.op :is(button:not(.tn),a:not(.o1),.tw){position:relative;z-index:1}.op .o1:focus-visible{outline:none}.op:has(.o1:focus-visible){outline:2px solid var(--hot);outline-offset:2px;border-radius:16px}.tw .tn{z-index:2}
-@media(hover:hover){.bay.op,.card.op{transition:border-color .15s}.bay.op:hover,.card.op:hover{border-color:var(--ctl)}}
+:is(.wq,.hand)>.op{isolation:isolate}:is(.wq,.hand)>.op::before{content:"";position:absolute;inset:2px -10px;z-index:-1;border:1px solid transparent;border-radius:12px;transition:background .15s,border-color .15s}
+@media(hover:hover){.bay.op,.card.op{transition:border-color .15s}:is(.wq,.hand)>.op:hover::before{background:var(--up);border-color:var(--ctl)}.bay.op:hover,.card.op:hover{border-color:var(--ctl)}}
 .tw{position:relative}.tn{position:absolute;right:-10px;top:50%;display:none;place-items:center;width:44px;height:44px;margin-top:-26px;border:1px solid var(--ctl);border-radius:50%;background:var(--card);color:var(--ink);box-shadow:0 3px 12px #0005}.tn:hover{background:var(--up)}.tn svg{width:20px}@media(hover:hover) and (pointer:fine){.tn:not([hidden]){display:grid}}
 .tiles::-webkit-scrollbar{display:none}
 .tiles{scrollbar-width:none;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 3px 8px;margin:0 -3px}
