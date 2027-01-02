@@ -335,10 +335,16 @@ const full=s=>fmt(day(s),{day:'numeric',month:'numeric',year:'numeric'});
 const stkSoon=v=>v&&minusM(stkD(v))<=today();
 const stkIn=v=>{const n=Math.round((day(stkD(v))-day(today()))/864e5);return n<0?`skončila před ${pl(-n,'dnem','dny','dny')}`:n===0?'končí dnes':`končí za ${pl(n,'den','dny','dní')}`};
 const cars=()=>{const g={};for(const o of list().sort((a,b)=>b.created-a.created))(g[o.spz||o.id]??=[]).push(o);return Object.values(g)};
-/* Slíbené předání: upozornění od předchozího dne, dokud se auto nepředá, termín neposune nebo se neodklikne. */
-const dueList=()=>live().filter(o=>o.due&&o.due<=plus(today(),1)&&o.dueOk!==o.due).sort((a,b)=>(a.due+(a.time||'99')).localeCompare(b.due+(b.time||'99')));
+/* Přečteno: otevřením zvonečku. Pamatuje si to každé zařízení zvlášť, nový termín se ohlásí znovu. */
+let fresh=new Set();
+const rk=(k,o)=>k+o.id+':'+(k==='d'?o.due:o.stk),readM=()=>{try{return JSON.parse(mem.get('read')||'{}')}catch{return{}}};
+const news=()=>[...dueList().map(o=>rk('d',o)),...stkList().map(({o})=>rk('s',o))];
+const unread=()=>{const m=readM();return news().filter(k=>!m[k])};
+function readAll(){const u=unread();if(!u.length)return;u.forEach(k=>fresh.add(k));const m=readM(),all=news();mem.set('read',JSON.stringify(Object.fromEntries(all.filter(k=>m[k]||u.includes(k)).map(k=>[k,1]))))}
+/* Slíbené předání: upozornění od předchozího dne, dokud se auto nepředá nebo termín neposune. */
+const dueList=()=>live().filter(o=>o.due&&o.due<=plus(today(),1)).sort((a,b)=>(a.due+(a.time||'99')).localeCompare(b.due+(b.time||'99')));
 const dueIn=o=>isLate(o)||o.due<today()?`po termínu, ${dueS(o)}`:`předat ${dueS(o)}`;
-const stkList=()=>cars().map(a=>({a,o:a.find(x=>x.stk)})).filter(({a,o})=>o&&stkSoon(o.stk)&&!a.some(x=>x.stkOk===o.stk)).sort((x,y)=>stkD(x.o.stk)<stkD(y.o.stk)?-1:1);
+const stkList=()=>cars().map(a=>({a,o:a.find(x=>x.stk)})).filter(({a,o})=>o&&stkSoon(o.stk)).sort((x,y)=>stkD(x.o.stk)<stkD(y.o.stk)?-1:1);
 const stkText=o=>`Dobrý den, u vozu ${o.car}${o.spz?' ('+o.spz+')':''} ${stkD(o.stk)<today()?'skončila':'končí'} platnost STK ${full(stkD(o.stk))}. Rádi ho na kontrolu připravíme, stačí se ozvat a domluvíme termín.\n\nMS Motorsport`;
 const calUrl=o=>{const d=minusM(stkD(o.stk));return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(`STK za měsíc: ${o.car} ${o.spz}`)+'&dates='+d.replace(/-/g,'')+'/'+plus(d,1).replace(/-/g,'')+'&details='+encodeURIComponent('Platnost STK končí '+full(stkD(o.stk))+'. Ozvat se zákazníkovi.')};
 const mechN=id=>S().mechs[id]?.n||'',liftN=id=>S().lifts[id]?.n||'';
@@ -528,9 +534,12 @@ ${API?'':more}
  <div class="row" style="margin-top:26px"><button class="b pri">Založit zakázku</button><a class="b txt" href="#dilna">Zrušit</a></div></form>`);
 },
 upozorneni(){
- const l=stkList(),D=dueList(),telB=n=>{const t=String(n.phone||'').replace(/[^\d+]/g,'');return t?`<a class="b act" href="tel:${e(t)}">${I.tel}Zavolat ${e(n.phone)}</a>`:''};
- return page('Upozornění',`<div class="narrow obody1"><section><h2>Blíží se předání <span>${D.length||''}</span></h2>${D.length?`<ul class="nt">${D.map(o=>{const z=uk(o).filter(i=>!i.done);return `<li class="op"><div class="row">${plate(o.spz)}<h3><a class="o1" href="#z-${o.id}">${e(o.car||'Vozidlo')}</a></h3><strong class="${isLate(o)||o.due<today()?'late':''}">${e(dueIn(o)).replace(/^./,x=>x.toUpperCase())}</strong></div><p>${e(o.name||'Zákazník neuveden')}<br><span class="mut">${o.st==='hotovo'?'Auto je hotové a čeká na předání':z.length?`${stavName(o.st)}, zbývá ${pl(z.length,'úkon','úkony','úkonů')}${left(o)?' na '+dec(left(o))+' h':''}`:stavName(o.st)}</span></p><div class="row">${telB(o)}<button class="b" data-a="due" data-id="${o.id}">Posunout termín</button><button class="b txt" data-a="dueok" data-id="${o.id}">Vyřízeno</button></div></li>`}).join('')}</ul>`:'<p class="mut">Zítra se žádné auto nepředává. Zakázka se tu objeví den před slíbeným termínem.</p>'}</section>
- <section><h2>Končí STK <span>${l.length||''}</span></h2>${l.length?`<ul class="nt">${l.map(({a,o})=>{const n=a[0],w=a.find(x=>x.st!=='predano');return `<li class="op"><div class="row">${plate(o.spz)}<h3><a class="o1" href="#${vkey(n)}">${e(n.car||'Vozidlo')}</a></h3><strong class="late">${stkIn(o.stk).replace(/^./,x=>x.toUpperCase())}, ${full(stkD(o.stk))}</strong></div><p>${e(n.name||'Zákazník neuveden')}${w?`, <a href="#z-${w.id}">auto je teď v dílně</a>`:''}</p><div class="row">${telB(n)}<button class="b" data-a="stkmsg" data-id="${o.id}">Zkopírovat zprávu zákazníkovi</button>${w?'':`<button class="b" data-a="stknew" data-id="${o.id}">Založit zakázku na STK</button>`}<button class="b txt" data-a="stkok" data-id="${o.id}">Vyřízeno</button></div></li>`}).join('')}</ul>`:'<p class="mut">Teď nikomu STK nekončí. Datum doplníte při zakládání zakázky, auto se tu objeví měsíc předem.</p>'}</section></div>`);
+ const telB=n=>{const t=String(n.phone||'').replace(/[^\d+]/g,'');return t?`<a class="b act" href="tel:${e(t)}">${I.tel}Zavolat ${e(n.phone)}</a>`:''};
+ const dueLi=o=>{const z=uk(o).filter(i=>!i.done);return `<li class="op"><div class="row">${plate(o.spz)}<h3><a class="o1" href="#z-${o.id}">${e(o.car||'Vozidlo')}</a></h3><strong class="${isLate(o)||o.due<today()?'late':''}">${e(dueIn(o)).replace(/^./,x=>x.toUpperCase())}</strong></div><p>${e(o.name||'Zákazník neuveden')}<br><span class="mut">${o.st==='hotovo'?'Auto je hotové a čeká na předání':z.length?`${stavName(o.st)}, zbývá ${pl(z.length,'úkon','úkony','úkonů')}${left(o)?' na '+dec(left(o))+' h':''}`:stavName(o.st)}</span></p><div class="row">${telB(o)}<button class="b" data-a="due" data-id="${o.id}">Posunout termín</button></div></li>`};
+ const stkLi=({a,o})=>{const n=a[0],w=a.find(x=>x.st!=='predano');return `<li class="op"><div class="row">${plate(o.spz)}<h3><a class="o1" href="#${vkey(n)}">${e(n.car||'Vozidlo')}</a></h3><strong class="late">${stkIn(o.stk).replace(/^./,x=>x.toUpperCase())}, ${full(stkD(o.stk))}</strong></div><p>${e(n.name||'Zákazník neuveden')}${w?`, <a href="#z-${w.id}">auto je teď v dílně</a>`:''}</p><div class="row">${telB(n)}<button class="b" data-a="stkmsg" data-id="${o.id}">Zkopírovat zprávu zákazníkovi</button>${w?'':`<button class="b" data-a="stknew" data-id="${o.id}">Založit zakázku na STK</button>`}</div></li>`};
+ const D=dueList(),L=stkList(),nd1=o=>fresh.has(rk('d',o)),ns=x=>fresh.has(rk('s',x.o)),d1=D.filter(nd1),l1=L.filter(ns),old=[...D.filter(o=>!nd1(o)).map(dueLi),...L.filter(x=>!ns(x)).map(stkLi)];
+ const sec=(t,x)=>x.length?`<section><h2>${t} <span>${x.length}</span></h2><ul class="nt">${x.join('')}</ul></section>`:'';
+ return page('Upozornění',`<div class="narrow obody1">${sec('Blíží se předání',d1.map(dueLi))}${sec('Končí STK',l1.map(stkLi))}${d1.length||l1.length?'':'<section><p>Nic nového. Auto se tu objeví den před slíbeným předáním a měsíc před koncem STK.</p></section>'}${old.length?`<section><details id="rd"${mem.get('rd')==='1'?' open':''}><summary>Přečtené (${old.length})</summary><ul class="nt">${old.join('')}</ul></details></section>`:''}</div>`);
 },
 nastaveni(){
  const s=S(),ln=(g,t,add)=>`<section><h2>${t}</h2>${rows(s[g]).map(m=>`<div class="ln"><input data-s="${g}:${e(m.id)}" id="s-${e(m.id)}" value="${e(m.n)}" aria-label="Název"><button class="x" data-a="rm" data-g="${g}" data-k="${e(m.id)}" aria-label="Odebrat ${e(m.n)}">${I.x}</button></div>`).join('')}<button class="b" style="margin-top:10px" data-a="addset" data-g="${g}">${add}</button></section>`;
@@ -622,7 +631,7 @@ function draw(top){
  const keep=Object.fromEntries($$('#main form:not(#nf) :is(input,select,textarea)').map(x=>[x.id,x.value])),sl=$('#cols')?.scrollLeft||0,ss=$('.steps')?.scrollLeft;
  const miss=live().flatMap(parts).filter(p=>p.s==='chybi').length;
  $('#nav').innerHTML=NAV.map(([h,n,d])=>`<a href="#${h}"${V===h||V==='z'&&h==='zakazky'||V==='v'&&h==='vozidla'?' aria-current="page"':''}><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${n}${h==='dily'&&miss?`<b aria-label="${miss} objednat">${miss}</b>`:''}</a>`).join('');
- const sn=stkList().length+dueList().length,bl=$('#bell'),bb=$('b',bl);bb.textContent=sn;bb.hidden=!sn;bl.setAttribute('aria-label',`Upozornění: ${sn}`);V==='upozorneni'?bl.setAttribute('aria-current','page'):bl.removeAttribute('aria-current');
+ if(V==='upozorneni')readAll();const sn=unread().length,bl=$('#bell'),bb=$('b',bl);bb.textContent=sn;bb.hidden=!sn;bl.setAttribute('aria-label',`Upozornění: ${sn}`);V==='upozorneni'?bl.setAttribute('aria-current','page'):bl.removeAttribute('aria-current');
  const demo=list().filter(o=>o.demo).length,N=$('#note .wrap'),nt=[];
  if(DEMO)$('#again').hidden=false;
  else if(!db)nt.push('<span class="grow">Zakázky se teď ukládají jen v tomto prohlížeči, ostatní je neuvidí.</span>');
@@ -632,7 +641,7 @@ function draw(top){
  if(!top){for(const i in keep){const x=i&&document.getElementById(i);if(x&&x.form)x.value=keep[i]}if($('#cols'))$('#cols').scrollLeft=sl;if($('.steps')&&ss!=null)$('.steps').scrollLeft=ss;if(k)$(k)?.focus({preventScroll:true})}
  else{scrollTo(0,0);const c=$('.steps [aria-current]');if(c)c.parentNode.scrollLeft=c.offsetLeft-c.parentNode.offsetLeft-60}
 }
-function go(){if($('#take').open)$('#take').close();if($('#view').open)$('#view').close();const h=location.hash.slice(1),pv=V,pi=ID;if(h.startsWith('z-')){V='z';ID=h.slice(2);if(pv!=='z')from=pv==='v'?'v-'+encodeURIComponent(pi):pv==='upozorneni'?pv:''}else if(h.startsWith('v-')){V='v';if(pv!=='v'&&pv!=='z')vf=pv==='upozorneni'?pv:'';try{ID=decodeURIComponent(h.slice(2))}catch{ID=''}}else V=views[h]&&h!=='z'&&h!=='v'?h:'dilna';if(!['zakazky','vozidla','v'].includes(V))q='';zone='';armed='';draw(true)}
+function go(){if($('#take').open)$('#take').close();if($('#view').open)$('#view').close();const h=location.hash.slice(1),pv=V,pi=ID;if(h.startsWith('z-')){V='z';ID=h.slice(2);if(pv!=='z')from=pv==='v'?'v-'+encodeURIComponent(pi):pv==='upozorneni'?pv:''}else if(h.startsWith('v-')){V='v';if(pv!=='v'&&pv!=='z')vf=pv==='upozorneni'?pv:'';try{ID=decodeURIComponent(h.slice(2))}catch{ID=''}}else V=views[h]&&h!=='z'&&h!=='v'?h:'dilna';if(!['zakazky','vozidla','v'].includes(V))q='';if(V==='upozorneni'&&!(pv==='z'&&from==='upozorneni')&&!(pv==='v'&&vf))fresh=new Set();zone='';armed='';draw(true)}
 const temaB=()=>{const t=document.documentElement.dataset.tema==='svetla'?'Přepnout na tmavý vzhled':'Přepnout na světlý vzhled',b=$('#tema');b.title=t;b.setAttribute('aria-label',t)};temaB();
 addEventListener('hashchange',go);addEventListener('resize',()=>more1());
 const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch{toast('Kopírování prohlížeč nepovolil. Označte text a zkopírujte ho ručně.')}};
@@ -662,11 +671,9 @@ pnav(d){const l=photos(O(ID)),i=l.findIndex(p=>p.id===cur);showPh(l[(i+ +d.k+l.l
 async pdel(){const b=$('#v-del');if(b.textContent==='Smazat'){b.textContent='Opravdu smazat?';return}const l=photos(O(ID)),i=l.findIndex(p=>p.id===cur),p=l[i],n=l[i+1]||l[i-1];write(ID,merge({photos:{[cur]:{off:true}}},log('Smazána fotka')));dropPhoto(p);draw();n?showPh(n.id):$('#view').close()},
 regopen(d){const v=$('#'+d.k+'-vin').value.trim();if(v)copy(v,'VIN je zkopírovaný, vložte ho do registru.');else toast('VIN tu zatím není vyplněný, zadejte ho až v registru.')},
 stkmsg(d){copy(stkText(O(d.id)),'Zpráva o STK je zkopírovaná.')},
-dueok(d){const o=O(d.id);upd(d.id,{dueOk:o.due},'Upozornění na předání vyřízeno');toast('Upozornění je vyřízené.',()=>upd(d.id,{dueOk:null}))},
-stkok(d){const o=O(d.id);upd(d.id,{stkOk:o.stk},'Upozornění na STK vyřízeno');toast('Upozornění je vyřízené.',()=>upd(d.id,{stkOk:null}))},
 vnew(d){const a=carsOf(O(d.id)),c=vinfo(a);mem.set('draft',JSON.stringify({spz:a[0].spz,car:a[0].car,...c,km:'',stk:stkD(c.stk)}));location.hash='nova'},
 stknew(d){const o=O(d.id);mem.set('draft',JSON.stringify({spz:o.spz,car:o.car,name:o.name,phone:o.phone,vin:o.vin,fuel:o.fuel,kw:o.kw,ccm:o.ccm,reg:o.reg,color:o.color,stk:stkD(o.stk),want:'Příprava na STK',t:['Příprava na STK']}));location.hash='nova'},
-reset(){const d=demoData();raw=d.raw;sraw=d.s;saveLocal();idb('readwrite',s=>s.clear()).catch(()=>{});location.hash='dilna';go();toast('Ukázka je zase na začátku.')},
+reset(){const d=demoData();raw=d.raw;sraw=d.s;saveLocal();mem.set('read','{}');idb('readwrite',s=>s.clear()).catch(()=>{});location.hash='dilna';go();toast('Ukázka je zase na začátku.')},
 move(d){const o=O(d.id),old=o.st;if(old===d.k)return;const p={st:d.k};const fr=['hotovo','predano'].includes(d.k)&&onLift(o)?o.lift:'';if(['hotovo','predano'].includes(d.k))p.lift='';if(d.k==='predano')p.out=Date.now();upd(d.id,p,'Stav: '+stavName(d.k));toast(`${o.spz||o.car}: ${stavName(d.k)}${fr?`. Místo ${liftN(fr)} je volné.`:''}${['hotovo','predano'].includes(d.k)&&uk(o).some(i=>!i.done)?` Neodškrtnuto: ${pl(uk(o).filter(i=>!i.done).length,'úkon','úkony','úkonů')}.`:''}`,()=>upd(d.id,{st:old,...(fr&&!busy(fr,o.plan,o.id)?{lift:fr}:{})},'Stav vrácen: '+stavName(old)))},
 check(d){const o=O(d.id),i=o.items[d.i],on=!i.done;hitZ=on?i.z:'';hitI=on?d.id+d.i:'';clearTimeout(act.ht);act.ht=setTimeout(()=>{hitI='';hitZ='';if(V==='dilna')soft()},900);upd(d.id,{items:{[d.i]:{done:on?Date.now():null,by:on?me():null}},...(on&&['prijem','diag'].includes(o.st)&&uk(o).length>1&&i.z!=='elektro'?{st:'oprava'}:{})},(on?'Hotovo: ':'Znovu otevřeno: ')+i.n)},
 free(d){const o=O(d.id),l=o.lift,pn=o.plan||'';upd(d.id,{lift:'',plan:''},`Uvolněno místo ${liftN(l)}`);toast(`Místo ${liftN(l)} je volné.`,()=>{const b=busy(l,pn,o.id);b?toast(full1(l,pn,b)):upd(d.id,{lift:l,plan:pn})})},
@@ -710,7 +717,7 @@ addEventListener('change',ev=>{const t=ev.target,d=t.dataset;
  else if(d.s){const[g,k]=d.s.split(':');if(k){if(t.value.trim())writeS({[g]:{[k]:{n:t.value.trim()}}})}else writeS({[g]:num(t.value)})}
 });
 addEventListener('focusout',soft);
-addEventListener('toggle',ev=>{if(ev.target.id==='det')mem.set('det',ev.target.open?'1':'0')},true);
+addEventListener('toggle',ev=>{if(ev.target.id==='rd')mem.set('rd',ev.target.open?'1':'0');if(ev.target.id==='det')mem.set('det',ev.target.open?'1':'0')},true);
 addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,d=Object.fromEntries(new FormData(f)),k=uid(),ord=Date.now();
  if(f.id==='nf'){
   const lf=d.lift&&!busy(d.lift)?d.lift:'';if(d.lift&&!lf)toast(full1(d.lift,'',busy(d.lift))+' Zakázka je založená bez místa.');
